@@ -16,10 +16,13 @@ on:
     - cron: '0 6 * * 1'
   workflow_dispatch:
 
-# The commit this job makes is the whole product, so it needs write access and
-# nothing else.
+# The commit this job makes is the whole product, so it needs write access to
+# that, plus `actions: write` to start the Pages deploy. A push made with the
+# default GITHUB_TOKEN never triggers `on: push` workflows; an explicit dispatch
+# is the documented exception.
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: rebuild
@@ -76,6 +79,7 @@ jobs:
       # `data` and `schema`, which nothing else writes, so replaying it onto
       # the fresh tip is the correct resolution rather than a merge.
       - name: Commit
+        id: commit
         run: |
           git config user.name  'polity'
           git config user.email 'polity@users.noreply.github.com'
@@ -89,9 +93,25 @@ jobs:
           git commit -m "Rebuild: ${COUNTRIES} countries, ${ERRORS} errors"
           for attempt in 1 2 3; do
             if git push; then
+              echo 'pushed=true' >> "$GITHUB_OUTPUT"
               exit 0
             fi
             echo "push rejected (attempt ${attempt}); rebasing onto the current tip"
             git pull --rebase origin "${GITHUB_REF_NAME}"
           done
           git push
+          echo 'pushed=true' >> "$GITHUB_OUTPUT"
+
+      # Only from main: a rebuild tried out on a branch must not replace the
+      # published copy.
+      - name: Start the Pages deploy
+        if: steps.commit.outputs.pushed == 'true' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml --ref main
+
+      # The check in pages.yml cannot notice a deploy that never started, which
+      # is exactly what happened. This one can.
+      - name: Published copy caught up
+        if: steps.commit.outputs.pushed == 'true' && github.ref == 'refs/heads/main'
+        run: bunx tsx scripts/check-live.ts 20

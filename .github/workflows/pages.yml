@@ -8,10 +8,13 @@
 # Pages fixes both: correct content types, and the per-country split emitted by
 # `build:site`, where the median country is 6.8KB rather than 2.4MB.
 #
-# This deploys what is COMMITTED — it never rebuilds the data. A push that
-# changes data/polity.json publishes it; the weekly Rebuild workflow makes that
-# push. Keeping the two apart means a Pages failure cannot lose a harvest, and
-# a rebuild failure cannot take the site down.
+# This deploys what is COMMITTED — it never rebuilds the data. A person's push
+# that changes data/polity.json publishes it through `on: push`. The weekly
+# Rebuild CANNOT: GitHub does not start workflows for a push made with the
+# default GITHUB_TOKEN, so the site froze from August to December while main
+# moved weekly. Rebuild therefore dispatches this workflow itself. Keeping the
+# two apart still means a Pages failure cannot lose a harvest, and a rebuild
+# failure cannot take the site down.
 name: Pages
 
 on:
@@ -73,3 +76,8 @@ jobs:
 
       - id: deployment
         uses: actions/deploy-pages@v5
+
+      # A green deploy says the upload was accepted, not that it is what
+      # readers get. This compares the two dates.
+      - name: Live copy matches this commit
+        run: bunx tsx scripts/check-live.ts 10
