@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync, copyFileSync, readFileSync } from 'node:fs'
+import { mkdirSync, writeFileSync, copyFileSync, readFileSync, rmSync } from 'node:fs'
 import type { PolityDataset } from '../src/types/polity'
 
 /**
@@ -26,6 +26,9 @@ const VERSIONS = [
 for (const { version, data, schema } of VERSIONS) {
   const dataset: PolityDataset = JSON.parse(readFileSync(data, 'utf8'))
 
+  // Start empty. A country that leaves a version would otherwise keep its last
+  // file: Haiti left v1, and its dissolved council was still being served.
+  rmSync(`site/${version}`, { recursive: true, force: true })
   mkdirSync(`site/${version}/countries`, { recursive: true })
 
   // The complete dataset, unchanged.
