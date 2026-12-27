@@ -1,6 +1,6 @@
 {
  "schema_version": "1.1.0",
- "generated_at": "2026-12-27T01:16:19.966Z",
+ "generated_at": "2026-12-27T01:26:09.182Z",
  "countries": {
   "AD": {
    "iso": "AD",
@@ -174,6 +174,26 @@
       "liberal",
       "reformist"
      ]
+    },
+    "Q327591": {
+     "entity": {
+      "qid": "Q327591",
+      "label": "independent politician"
+     },
+     "name": "independent politician",
+     "abbreviation": "Independent",
+     "kind": "independents",
+     "ideologies": [],
+     "groupings": [],
+     "colors": [
+      "#dddddd"
+     ],
+     "provenance": {
+      "kind": "wikidata",
+      "derivation": "structured",
+      "qid": "Q327591",
+      "retrieved_at": "2026-12-27"
+     }
     },
     "Q116153001": {
      "entity": {
@@ -353,7 +373,7 @@
        "standing": "government"
       },
       {
-       "party": null,
+       "party": "Q327591",
        "name": "Independent",
        "seats": 1,
        "share": 0.0357,
@@ -368,7 +388,7 @@
       },
       {
        "party": "Q24866",
-       "name": "Social Democratic Party",
+       "name": "PS",
        "seats": 3,
        "share": 0.1071,
        "standing": "opposition"
@@ -405,7 +425,8 @@
    "government": {
     "governing": [
      "Q24863",
-     "Q20104903"
+     "Q20104903",
+     "Q327591"
     ],
     "backing": [],
     "seats": 17,
@@ -1478,7 +1499,6 @@
        "seats": 49,
        "share": 0.35,
        "standing": "opposition",
-       "alliance": "Alliance for a Magnificent Albania",
        "members": [
         {
          "name": "PD",
@@ -1521,7 +1541,7 @@
       },
       {
        "party": null,
-       "name": "Independents",
+       "name": "Independent",
        "seats": 2,
        "share": 0.0143,
        "standing": "opposition"
@@ -4497,21 +4517,21 @@
      "composition": [
       {
        "party": "Q216082",
-       "name": "Australian Labor Party",
+       "name": "Labor",
        "seats": 94,
        "share": 0.6267,
        "standing": "government"
       },
       {
        "party": "Q241149",
-       "name": "Liberal Party of Australia",
+       "name": "Liberal",
        "seats": 27,
        "share": 0.18,
        "standing": "opposition"
       },
       {
        "party": "Q946040",
-       "name": "National Party of Australia",
+       "name": "National",
        "seats": 14,
        "share": 0.0933,
        "standing": "opposition"
@@ -4525,21 +4545,21 @@
       },
       {
        "party": "Q140468977",
-       "name": "Community Strong Australia",
+       "name": "Community Strong",
        "seats": 2,
        "share": 0.0133,
        "standing": "non_attached"
       },
       {
        "party": "Q781486",
-       "name": "Australian Greens",
+       "name": "Greens",
        "seats": 1,
        "share": 0.0067,
        "standing": "non_attached"
       },
       {
        "party": "Q6378340",
-       "name": "Katter's Australian Party",
+       "name": "Katter's Australian",
        "seats": 1,
        "share": 0.0067,
        "standing": "non_attached"
@@ -11315,7 +11335,7 @@
       },
       {
        "party": "Q2054750",
-       "name": "Social Democratic Party",
+       "name": "Social Democratic Party (Brazil, 2011)",
        "seats": 48,
        "share": 0.0936,
        "standing": "government"
@@ -11336,7 +11356,7 @@
       },
       {
        "party": "Q113192817",
-       "name": "PSOL-REDE",
+       "name": "PSOL REDE Federation",
        "seats": 16,
        "share": 0.0312,
        "standing": "government",
@@ -11362,7 +11382,7 @@
       },
       {
        "party": "Q134286811",
-       "name": "Progressive Union",
+       "name": "Progressive Union (Brazil)",
        "seats": 98,
        "share": 0.191,
        "standing": "opposition",
@@ -11381,21 +11401,21 @@
       },
       {
        "party": "Q2731720",
-       "name": "Liberal Party",
+       "name": "Liberal Party (Brazil)",
        "seats": 98,
        "share": 0.191,
        "standing": "opposition"
       },
       {
        "party": "Q3181274",
-       "name": "Podemos",
+       "name": "Podemos (Brazil)",
        "seats": 27,
        "share": 0.0526,
        "standing": "opposition"
       },
       {
        "party": "Q113192821",
-       "name": "Always Forward",
+       "name": "Always Forward (Brazil)",
        "seats": 20,
        "share": 0.039,
        "standing": "opposition",
@@ -11433,34 +11453,34 @@
       },
       {
        "party": "Q18552710",
-       "name": "New Party",
+       "name": "New Party (Brazil)",
        "seats": 5,
        "share": 0.0097,
        "standing": "opposition"
       },
       {
        "party": "Q134984491",
-       "name": "Mission Party",
+       "name": "Mission Party (Brazil)",
        "seats": 1,
        "share": 0.0019,
        "standing": "opposition"
       },
       {
        "party": "Q926973",
-       "name": "Republicans",
+       "name": "Republicans (Brazil)",
        "seats": 42,
        "share": 0.0819,
        "standing": "non_attached"
       },
       {
        "party": "Q1414708",
-       "name": "Democratic Labour Party",
+       "name": "Democratic Labour Party (Brazil)",
        "seats": 10,
        "share": 0.0195,
        "standing": "non_attached"
       }
      ],
-     "last_election": "2026",
+     "last_election": "2026-10-04",
      "next_election": "2030",
      "term_years": 4,
      "mandate": {
@@ -11468,7 +11488,7 @@
       "inferred": false,
       "state": "current"
      },
-     "as_of": "2026",
+     "as_of": "2026-10-04",
      "retrieved_at": "2026-12-27",
      "confidence": "high",
      "provenance": {
@@ -13935,50 +13955,6 @@
     }
    },
    "parties": {
-    "Q1629663": {
-     "entity": {
-      "qid": "Q1629663",
-      "label": "Union for Democracy and Social Progress"
-     },
-     "name": "Union for Democracy and Social Progress",
-     "kind": "party",
-     "ideologies": [
-      {
-       "qid": "Q201712",
-       "label": "social liberalism"
-      }
-     ],
-     "groupings": [
-      {
-       "qid": "Q159454",
-       "label": "Socialist International"
-      },
-      {
-       "qid": "Q7248622",
-       "label": "Progressive Alliance"
-      }
-     ],
-     "colors": [
-      "#cf1020"
-     ],
-     "founded_year": 1982,
-     "provenance": {
-      "kind": "wikidata",
-      "derivation": "structured",
-      "qid": "Q1629663",
-      "retrieved_at": "2026-12-27"
-     },
-     "logo": {
-      "file": "Union for Democracy and Social Progress.png",
-      "url": "https://en.wikipedia.org/wiki/Special:FilePath/Union%20for%20Democracy%20and%20Social%20Progress.png",
-      "host": "wikipedia",
-      "license": "Fair use",
-      "non_free": true
-     },
-     "ideology_families": [
-      "liberal"
-     ]
-    },
     "Q3550434": {
      "entity": {
       "qid": "Q3550434",
@@ -14010,7 +13986,7 @@
       "label": "AAAP"
      },
      "name": "AAAP",
-     "kind": "electoral_alliance",
+     "kind": "party",
      "ideologies": [],
      "groupings": [],
      "colors": [],
@@ -14094,7 +14070,7 @@
       "label": "ANB"
      },
      "name": "ANB",
-     "kind": "electoral_alliance",
+     "kind": "party",
      "ideologies": [],
      "groupings": [],
      "colors": [],
@@ -14104,6 +14080,78 @@
       "qid": "Q295630",
       "retrieved_at": "2026-12-27"
      }
+    },
+    "Q3087061": {
+     "entity": {
+      "qid": "Q3087061",
+      "label": "Unified Lumumbist Party"
+     },
+     "name": "Unified Lumumbist Party",
+     "kind": "party",
+     "ideologies": [
+      {
+       "qid": "Q1202972",
+       "label": "left-wing nationalism"
+      }
+     ],
+     "groupings": [],
+     "colors": [
+      "#b22222"
+     ],
+     "founded_year": 1964,
+     "provenance": {
+      "kind": "wikidata",
+      "derivation": "structured",
+      "qid": "Q3087061",
+      "retrieved_at": "2026-12-27"
+     },
+     "ideology_families": [
+      "nationalist"
+     ]
+    },
+    "Q1629663": {
+     "entity": {
+      "qid": "Q1629663",
+      "label": "Union for Democracy and Social Progress"
+     },
+     "name": "Union for Democracy and Social Progress",
+     "kind": "party",
+     "ideologies": [
+      {
+       "qid": "Q201712",
+       "label": "social liberalism"
+      }
+     ],
+     "groupings": [
+      {
+       "qid": "Q159454",
+       "label": "Socialist International"
+      },
+      {
+       "qid": "Q7248622",
+       "label": "Progressive Alliance"
+      }
+     ],
+     "colors": [
+      "#cf1020"
+     ],
+     "founded_year": 1982,
+     "provenance": {
+      "kind": "wikidata",
+      "derivation": "structured",
+      "qid": "Q1629663",
+      "retrieved_at": "2026-12-27"
+     },
+     "logo": {
+      "file": "Union for Democracy and Social Progress.png",
+      "url": "https://en.wikipedia.org/wiki/Special:FilePath/Union%20for%20Democracy%20and%20Social%20Progress.png",
+      "host": "wikipedia",
+      "license": "Fair use",
+      "non_free": true
+     },
+     "ideology_families": [
+      "liberal"
+     ]
     }
    },
    "chambers": [
@@ -14121,7 +14169,7 @@
      "contestation": "unknown",
      "composition": [
       {
-       "party": "Q1629663",
+       "party": null,
        "name": "Union for Democracy and Social Progress (Democratic Republic of the Congo)/TSHISEKEDI",
        "seats": 70,
        "share": 0.14,
@@ -14227,9 +14275,205 @@
       },
       {
        "party": null,
-       "name": "Parties with <10 seats each",
-       "seats": 138,
-       "share": 0.276,
+       "name": "Actions of the Allies of the Convention for the Republic and Democracy",
+       "seats": 9,
+       "share": 0.018,
+       "standing": "non_attached"
+      },
+      {
+       "party": null,
+       "name": "Alliance of Progressive Congolese and Allies",
+       "seats": 9,
+       "share": 0.018,
+       "standing": "non_attached"
+      },
+      {
+       "party": null,
+       "name": "Alliance for Democratic Alternation and Allies",
+       "seats": 8,
+       "share": 0.016,
+       "standing": "non_attached"
+      },
+      {
+       "party": null,
+       "name": "Action for National Unity",
+       "seats": 8,
+       "share": 0.016,
+       "standing": "non_attached"
+      },
+      {
+       "party": null,
+       "name": "Audible Actions for Good Governance",
+       "seats": 8,
+       "share": 0.016,
+       "standing": "non_attached"
+      },
+      {
+       "party": "Q3087061",
+       "name": "Actions of Convention Allies–Unified Lumumbist Party",
+       "seats": 9,
+       "share": 0.018,
+       "standing": "non_attached"
+      },
+      {
+       "party": null,
+       "name": "Alliance for Values",
+       "seats": 7,
+       "share": 0.014,
+       "standing": "non_attached"
+      },
+      {
+       "party": null,
+       "name": "Alliance for the Triple and Allies",
+       "seats": 7,
+       "share": 0.014,
+       "standing": "non_attached"
+      },
+      {
+       "party": null,
+       "name": "Allied Action for the Rise of the Congo",
+       "seats": 7,
+       "share": 0.014,
+       "standing": "non_attached"
+      },
+      {
+       "party": null,
+       "name": "Alliance of Nationalists",
+       "seats": 7,
+       "share": 0.014,
+       "standing": "non_attached"
+      },
+      {
+       "party": null,
+       "name": "Alliance for the Solidarity Movement for Change",
+       "seats": 6,
+       "share": 0.012,
+       "standing": "non_attached"
+      },
+      {
+       "party": null,
+       "name": "Alliances of Unified and Allied Tshisekedists",
+       "seats": 6,
+       "share": 0.012,
+       "standing": "non_attached"
+      },
+      {
+       "party": null,
+       "name": "Avançons-MS",
+       "seats": 5,
+       "share": 0.01,
+       "standing": "non_attached"
+      },
+      {
+       "party": null,
+       "name": "Another Vision of Congo and Allies",
+       "seats": 5,
+       "share": 0.01,
+       "standing": "non_attached"
+      },
+      {
+       "party": null,
+       "name": "Alliance and Action for the Rule of Law",
+       "seats": 4,
+       "share": 0.008,
+       "standing": "non_attached"
+      },
+      {
+       "party": null,
+       "name": "Political and Social Forces Allied to the UDPS",
+       "seats": 4,
+       "share": 0.008,
+       "standing": "non_attached"
+      },
+      {
+       "party": null,
+       "name": "Christian Alternative for Congo",
+       "seats": 4,
+       "share": 0.008,
+       "standing": "non_attached"
+      },
+      {
+       "party": null,
+       "name": "Alliance 2025",
+       "seats": 3,
+       "share": 0.006,
+       "standing": "non_attached"
+      },
+      {
+       "party": null,
+       "name": "Alternative Vital Kamerhe 2018",
+       "seats": 3,
+       "share": 0.006,
+       "standing": "non_attached"
+      },
+      {
+       "party": null,
+       "name": "New Momentum",
+       "seats": 3,
+       "share": 0.006,
+       "standing": "non_attached"
+      },
+      {
+       "party": null,
+       "name": "Dynamique Progressive Revolutionnaire",
+       "seats": 3,
+       "share": 0.006,
+       "standing": "non_attached"
+      },
+      {
+       "party": null,
+       "name": "Alliance of Political Parties Allied to the Movement for the Liberation of the Congo",
+       "seats": 3,
+       "share": 0.006,
+       "standing": "non_attached"
+      },
+      {
+       "party": "Q1629663",
+       "name": "UDPS/KIBASSA–A",
+       "seats": 2,
+       "share": 0.004,
+       "standing": "non_attached"
+      },
+      {
+       "party": null,
+       "name": "Alliance for the Reform of the Republic",
+       "seats": 2,
+       "share": 0.004,
+       "standing": "non_attached"
+      },
+      {
+       "party": null,
+       "name": "Action for the Federative Cause",
+       "seats": 2,
+       "share": 0.004,
+       "standing": "non_attached"
+      },
+      {
+       "party": null,
+       "name": "Alliance for the Growth and Democracy of Congo",
+       "seats": 1,
+       "share": 0.002,
+       "standing": "non_attached"
+      },
+      {
+       "party": null,
+       "name": "Alliance for Development Actions in Congo",
+       "seats": 1,
+       "share": 0.002,
+       "standing": "non_attached"
+      },
+      {
+       "party": null,
+       "name": "Leadership and Governance for Development",
+       "seats": 1,
+       "share": 0.002,
+       "standing": "non_attached"
+      },
+      {
+       "party": null,
+       "name": "Action by Allies Acquiring Democracy",
+       "seats": 1,
+       "share": 0.002,
        "standing": "non_attached"
       },
       {
@@ -14935,6 +15179,23 @@
       "non_free": true
      }
     },
+    "Q1270812": {
+     "entity": {
+      "qid": "Q1270812",
+      "label": "Must"
+     },
+     "name": "Must",
+     "kind": "party",
+     "ideologies": [],
+     "groupings": [],
+     "colors": [],
+     "provenance": {
+      "kind": "wikidata",
+      "derivation": "structured",
+      "qid": "Q1270812",
+      "retrieved_at": "2026-12-27"
+     }
+    },
     "Q3326534": {
      "entity": {
       "qid": "Q3326534",
@@ -15099,7 +15360,7 @@
       },
       {
        "party": "Q5122579",
-       "name": "Citizen Rally",
+       "name": "Citizen Rally (Republic of the Congo)",
        "seats": 1,
        "share": 0.0066,
        "standing": "backing"
@@ -15119,8 +15380,8 @@
        "standing": "opposition"
       },
       {
-       "party": null,
-       "name": "Mouvement pour l'unité, la solidarité et le travail",
+       "party": "Q1270812",
+       "name": "MUST",
        "seats": 1,
        "share": 0.0066,
        "standing": "opposition"
@@ -15155,7 +15416,7 @@
       },
       {
        "party": "Q6926640",
-       "name": "Movement for Democracy and Progress",
+       "name": "Movement for Democracy and Progress (Republic of the Congo)",
        "seats": 1,
        "share": 0.0066,
        "standing": "non_attached"
@@ -15177,7 +15438,7 @@
      },
      "as_of": "2022-07-10",
      "retrieved_at": "2026-12-27",
-     "confidence": "partial",
+     "confidence": "high",
      "provenance": {
       "kind": "wikipedia",
       "derivation": "extracted",
@@ -15310,7 +15571,7 @@
     "seats_with_backing": 123,
     "minority": false,
     "authority": "established",
-    "confidence": "partial",
+    "confidence": "high",
     "provenance": {
      "kind": "wikipedia",
      "derivation": "derived",
@@ -18619,7 +18880,7 @@
      "composition": [
       {
        "party": "Q17427",
-       "name": "Chinese Communist Party and Nonpartisan",
+       "name": "Chinese Communist Party",
        "seats": 2478,
        "share": 0.8704,
        "standing": "government"
@@ -18629,66 +18890,66 @@
        "name": "Jiusan Society",
        "seats": 61,
        "share": 0.0214,
-       "standing": "backing"
+       "standing": "government"
       },
       {
        "party": "Q1133626",
        "name": "Chinese Peasants' and Workers' Democratic Party",
        "seats": 60,
        "share": 0.0211,
-       "standing": "backing"
+       "standing": "government"
       },
       {
        "party": "Q1348513",
        "name": "China Democratic League",
        "seats": 55,
        "share": 0.0193,
-       "standing": "backing"
+       "standing": "government"
       },
       {
        "party": "Q1133583",
        "name": "China Association for Promoting Democracy",
        "seats": 54,
        "share": 0.019,
-       "standing": "backing"
+       "standing": "government"
       },
       {
        "party": "Q1133577",
-       "name": "China Democratic National Construction Association",
+       "name": "China National Democratic Construction Association",
        "seats": 44,
        "share": 0.0155,
-       "standing": "backing"
+       "standing": "government"
       },
       {
        "party": "Q1202612",
        "name": "Revolutionary Committee of the Chinese Kuomintang",
        "seats": 43,
        "share": 0.0151,
-       "standing": "backing"
+       "standing": "government"
       },
       {
        "party": "Q197765",
        "name": "China Zhi Gong Party",
        "seats": 39,
        "share": 0.0137,
-       "standing": "backing"
+       "standing": "government"
       },
       {
        "party": "Q1185330",
        "name": "Taiwan Democratic Self-Government League",
        "seats": 13,
        "share": 0.0046,
-       "standing": "backing"
+       "standing": "government"
       }
      ],
-     "last_election": "2023",
-     "next_election": "2028",
+     "last_election": "2022",
+     "next_election": "2027",
      "mandate": {
-      "expected_end": "2028-12-31",
+      "expected_end": "2027-12-31",
       "inferred": false,
       "state": "current"
      },
-     "as_of": "2023",
+     "as_of": "2022",
      "retrieved_at": "2026-12-27",
      "confidence": "high",
      "provenance": {
@@ -18704,9 +18965,7 @@
    ],
    "government": {
     "governing": [
-     "Q17427"
-    ],
-    "backing": [
+     "Q17427",
      "Q1185348",
      "Q1133626",
      "Q1348513",
@@ -18716,8 +18975,8 @@
      "Q197765",
      "Q1185330"
     ],
-    "seats": 2478,
-    "seats_with_backing": 2847,
+    "backing": [],
+    "seats": 2847,
     "minority": false,
     "authority": "established",
     "confidence": "high",
@@ -21679,7 +21938,7 @@
      "composition": [
       {
        "party": "Q10728124",
-       "name": "ANO 2011",
+       "name": "ANO",
        "seats": 79,
        "share": 0.395,
        "standing": "government",
@@ -21696,7 +21955,7 @@
       },
       {
        "party": "Q20058756",
-       "name": "Freedom and Direct Democracy",
+       "name": "SPD",
        "seats": 15,
        "share": 0.075,
        "standing": "government",
@@ -21728,7 +21987,7 @@
       },
       {
        "party": "Q29789623",
-       "name": "Motorists for Themselves",
+       "name": "AUTO",
        "seats": 13,
        "share": 0.065,
        "standing": "government",
@@ -21745,7 +22004,7 @@
       },
       {
        "party": "Q828099",
-       "name": "Civic Democratic Party",
+       "name": "ODS",
        "seats": 27,
        "share": 0.135,
        "standing": "opposition",
@@ -21762,7 +22021,7 @@
       },
       {
        "party": "Q1586610",
-       "name": "Mayors and Independents",
+       "name": "STAN",
        "seats": 22,
        "share": 0.11,
        "standing": "opposition",
@@ -21780,7 +22039,7 @@
       },
       {
        "party": "Q341085",
-       "name": "Czech Pirate Party",
+       "name": "Pirates",
        "seats": 18,
        "share": 0.09,
        "standing": "opposition",
@@ -21798,7 +22057,7 @@
       },
       {
        "party": "Q1142687",
-       "name": "Christian and Democratic Union – Czechoslovak People's Party",
+       "name": "KDU-ČSL",
        "seats": 16,
        "share": 0.08,
        "standing": "opposition"
@@ -21987,7 +22246,7 @@
        "name": "Non-attached",
        "seats": 1,
        "share": 0.0123,
-       "standing": "non_attached",
+       "standing": "opposition",
        "members": [
         {
          "name": "Independent",
@@ -21996,7 +22255,7 @@
        ]
       }
      ],
-     "last_election": "2026",
+     "last_election": "2026-10-09",
      "next_election": "2028",
      "term_years": 6,
      "mandate": {
@@ -22004,7 +22263,7 @@
       "inferred": false,
       "state": "current"
      },
-     "as_of": "2026",
+     "as_of": "2026-10-09",
      "retrieved_at": "2026-12-27",
      "confidence": "high",
      "provenance": {
@@ -26512,7 +26771,7 @@
       },
       {
        "party": null,
-       "name": "Independents",
+       "name": "Independent",
        "seats": 33,
        "share": 0.0811,
        "standing": "non_attached"
@@ -27771,21 +28030,21 @@
      "composition": [
       {
        "party": "Q738947",
-       "name": "Estonian Reform Party",
+       "name": "Reform",
        "seats": 38,
        "share": 0.3762,
        "standing": "government"
       },
       {
        "party": "Q56249403",
-       "name": "Estonia 200",
+       "name": "E200",
        "seats": 11,
        "share": 0.1089,
        "standing": "government"
       },
       {
        "party": "Q913551",
-       "name": "Social Democratic Party",
+       "name": "SDE",
        "seats": 15,
        "share": 0.1485,
        "standing": "opposition"
@@ -27799,28 +28058,28 @@
       },
       {
        "party": "Q928652",
-       "name": "Estonian Centre Party",
+       "name": "Centre",
        "seats": 10,
        "share": 0.099,
        "standing": "opposition"
       },
       {
        "party": "Q794028",
-       "name": "Conservative People's Party of Estonia",
+       "name": "EKRE",
        "seats": 9,
        "share": 0.0891,
        "standing": "opposition"
       },
       {
        "party": "Q113677848",
-       "name": "Parempoolsed",
+       "name": "PP",
        "seats": 1,
        "share": 0.0099,
        "standing": "opposition"
       },
       {
        "party": "Q126693274",
-       "name": "ERK Party",
+       "name": "EERK",
        "seats": 1,
        "share": 0.0099,
        "standing": "opposition"
@@ -30530,14 +30789,14 @@
        ]
       }
      ],
-     "last_election": "2026",
-     "next_election": "2030",
+     "last_election": "2026-11-29",
+     "next_election": "2030-12-29",
      "mandate": {
-      "expected_end": "2030-12-31",
+      "expected_end": "2030-12-29",
       "inferred": false,
       "state": "current"
      },
-     "as_of": "2026",
+     "as_of": "2026-11-29",
      "retrieved_at": "2026-12-27",
      "confidence": "high",
      "provenance": {
@@ -32141,11 +32400,11 @@
       }
      ],
      "last_election": "2022-12-14",
-     "next_election": "2027-02-06",
+     "next_election": "2027",
      "mandate": {
-      "expected_end": "2027-02-06",
+      "expected_end": "2027-12-31",
       "inferred": false,
-      "state": "due_soon"
+      "state": "current"
      },
      "as_of": "2022-12-14",
      "retrieved_at": "2026-12-27",
@@ -37399,11 +37658,11 @@
       }
      ],
      "last_election": "2023-06-25",
-     "next_election": "2027",
+     "next_election": "2027-07-25",
      "mandate": {
-      "expected_end": "2027-12-31",
+      "expected_end": "2027-07-25",
       "inferred": false,
-      "state": "current"
+      "state": "due_soon"
      },
      "as_of": "2023-06-25",
      "retrieved_at": "2026-12-27",
@@ -41812,9 +42071,10 @@
       }
      ],
      "last_election": "2024-11-29",
+     "next_election": "2030",
      "mandate": {
-      "expected_end": "2029-11-29",
-      "inferred": true,
+      "expected_end": "2030-12-31",
+      "inferred": false,
       "state": "current"
      },
      "as_of": "2024-11-29",
@@ -42446,7 +42706,7 @@
      },
      "name": "Joint List",
      "endonym": "הרשימה המשותפת",
-     "kind": "electoral_alliance",
+     "kind": "party",
      "ideologies": [
       {
        "qid": "Q59599",
@@ -42899,16 +43159,14 @@
        "name": "Homat Torat Yisrael",
        "seats": 2,
        "share": 0.0167,
-       "standing": "opposition",
-       "alliance": "United Torah Judaism"
+       "standing": "opposition"
       },
       {
        "party": "Q139250050",
        "name": "Bennett 2026",
        "seats": 1,
        "share": 0.0083,
-       "standing": "opposition",
-       "alliance": "Together (Israel)"
+       "standing": "opposition"
       },
       {
        "party": "Q23304767",
@@ -45158,7 +45416,7 @@
       },
       {
        "party": null,
-       "name": "Casual vacancy",
+       "name": "Vacant",
        "seats": 4,
        "share": 0.0074,
        "standing": "vacant"
@@ -45695,7 +45953,7 @@
      },
      "name": "State of Law Coalition",
      "endonym": "إئتلاف دولة القانون",
-     "kind": "party",
+     "kind": "electoral_alliance",
      "ideologies": [
       {
        "qid": "Q9585",
@@ -45921,7 +46179,7 @@
       "label": "Azem coalition"
      },
      "name": "Azem coalition",
-     "kind": "party",
+     "kind": "electoral_alliance",
      "ideologies": [],
      "groupings": [],
      "colors": [],
@@ -45989,7 +46247,7 @@
       "label": "Al-Asas"
      },
      "name": "Al-Asas",
-     "kind": "party",
+     "kind": "electoral_alliance",
      "ideologies": [],
      "groupings": [],
      "colors": [],
@@ -46168,28 +46426,28 @@
        "name": "Alliance of Nation State Forces",
        "seats": 18,
        "share": 0.0547,
-       "standing": "non_attached"
+       "standing": "backing"
       },
       {
        "party": "Q4702230",
        "name": "Al-Asas",
        "seats": 8,
        "share": 0.0243,
-       "standing": "non_attached"
+       "standing": "backing"
       },
       {
        "party": "Q122421923",
        "name": "Tasmim Alliance",
        "seats": 6,
        "share": 0.0182,
-       "standing": "non_attached"
+       "standing": "backing"
       },
       {
        "party": "Q4119382",
        "name": "Huqouq Movement",
        "seats": 6,
        "share": 0.0182,
-       "standing": "non_attached"
+       "standing": "backing"
       },
       {
        "party": null,
@@ -46247,8 +46505,14 @@
      "Q110944609",
      "Q28715319"
     ],
-    "backing": [],
+    "backing": [
+     "Q138297212",
+     "Q4702230",
+     "Q122421923",
+     "Q4119382"
+    ],
     "seats": 205,
+    "seats_with_backing": 243,
     "minority": false,
     "authority": "established",
     "confidence": "flagged",
@@ -47508,7 +47772,7 @@
       "label": "Democratic and Progressive Italy"
      },
      "name": "Democratic and Progressive Italy",
-     "kind": "party",
+     "kind": "electoral_alliance",
      "alignment": "centre_left",
      "alignment_raw": "centre-left",
      "ideologies": [],
@@ -47683,7 +47947,7 @@
      "name": "Greens and Left Alliance",
      "endonym": "Alleanza Verdi e Sinistra",
      "abbreviation": "AVS",
-     "kind": "party",
+     "kind": "electoral_alliance",
      "alignment": "left",
      "alignment_raw": "left-wing",
      "ideologies": [
@@ -48057,7 +48321,7 @@
       },
       {
        "party": "Q113563752",
-       "name": "Us Moderates–MAIE–Carfagna",
+       "name": "Us Moderates–MAIE–CP",
        "seats": 8,
        "share": 0.02,
        "standing": "backing",
@@ -48083,7 +48347,7 @@
       },
       {
        "party": "Q113502180",
-       "name": "Democratic Party–Democratic and Progressive Italy",
+       "name": "Democratic Party – Democratic and Progressive Italy",
        "seats": 68,
        "share": 0.17,
        "standing": "opposition",
@@ -48252,7 +48516,7 @@
        ]
       },
       {
-       "party": null,
+       "party": "Q3117887",
        "name": "Mixed Group",
        "seats": 1,
        "share": 0.0049,
@@ -48321,7 +48585,7 @@
        ]
       },
       {
-       "party": null,
+       "party": "Q3117887",
        "name": "Mixed Group",
        "seats": 10,
        "share": 0.0488,
@@ -50013,7 +50277,7 @@
      "composition": [
       {
        "party": "Q232595",
-       "name": "Liberal Democratic Party (Japan)",
+       "name": "Liberal Democratic Party",
        "seats": 100,
        "share": 0.4032,
        "standing": "government"
@@ -50062,14 +50326,14 @@
       },
       {
        "party": "Q142703302",
-       "name": "Liberal Conservative Party (Japan)",
+       "name": "Liberal Conservative Party",
        "seats": 5,
        "share": 0.0202,
        "standing": "opposition"
       },
       {
        "party": "Q64405573",
-       "name": "Party of Life (Japan)",
+       "name": "Party of Life",
        "seats": 4,
        "share": 0.0161,
        "standing": "opposition"
@@ -50083,10 +50347,16 @@
       },
       {
        "party": "Q865933",
-       "name": "Okinawa Social Mass Party",
+       "name": "Okinawa Whirlwind",
        "seats": 2,
        "share": 0.0081,
-       "standing": "opposition"
+       "standing": "opposition",
+       "members": [
+        {
+         "name": "Independent",
+         "seats": 2
+        }
+       ]
       },
       {
        "party": "Q134414127",
@@ -50108,14 +50378,14 @@
       },
       {
        "party": "Q835109",
-       "name": "Social Democratic Party (Japan)",
+       "name": "Social Democratic Party",
        "seats": 2,
        "share": 0.0081,
        "standing": "opposition"
       },
       {
        "party": "Q232595",
-       "name": "Liberal Democratic Party (Japan)",
+       "name": "Liberal Democratic Party",
        "seats": 1,
        "share": 0.004,
        "standing": "speaker"
@@ -50125,7 +50395,7 @@
        "name": "Constitutional Democratic Party of Japan",
        "seats": 1,
        "share": 0.004,
-       "standing": "speaker"
+       "standing": "non_attached"
       },
       {
        "party": null,
@@ -51005,11 +51275,11 @@
       }
      ],
      "last_election": "2022-08-09",
-     "next_election": "2027",
+     "next_election": "2027-08-10",
      "mandate": {
-      "expected_end": "2027-12-31",
+      "expected_end": "2027-08-10",
       "inferred": false,
-      "state": "current"
+      "state": "due_soon"
      },
      "as_of": "2022-08-09",
      "retrieved_at": "2026-12-27",
@@ -57614,20 +57884,20 @@
       },
       {
        "party": null,
-       "name": "Independents and political committees",
+       "name": "Independent",
        "seats": 8,
        "share": 0.0567,
        "standing": "non_attached"
       }
      ],
-     "last_election": "2024-10-13",
-     "next_election": "2028-10-08",
+     "last_election": "2024",
+     "next_election": "2028",
      "mandate": {
-      "expected_end": "2028-10-08",
+      "expected_end": "2028-12-31",
       "inferred": false,
       "state": "current"
      },
-     "as_of": "2024-10-13",
+     "as_of": "2024",
      "retrieved_at": "2026-12-27",
      "confidence": "high",
      "provenance": {
@@ -58678,7 +58948,7 @@
       },
       {
        "party": "Q113588197",
-       "name": "Sovereign Power / Alliance of Young Latvians",
+       "name": "Sovereign Power",
        "seats": 15,
        "share": 0.15,
        "standing": "opposition",
@@ -59190,6 +59460,103 @@
       "liberal"
      ]
     },
+    "Q1888857": {
+     "entity": {
+      "qid": "Q1888857",
+      "label": "Party of Progress and Socialism"
+     },
+     "name": "Party of Progress and Socialism",
+     "kind": "party",
+     "alignment": "left",
+     "alignment_raw": "left-wing",
+     "ideologies": [
+      {
+       "qid": "Q7272",
+       "label": "socialism"
+      },
+      {
+       "qid": "Q821102",
+       "label": "progressivism"
+      },
+      {
+       "qid": "Q189280",
+       "label": "democratic socialism"
+      }
+     ],
+     "groupings": [],
+     "colors": [
+      "#009bdf"
+     ],
+     "founded_year": 1974,
+     "provenance": {
+      "kind": "wikidata",
+      "derivation": "structured",
+      "qid": "Q1888857",
+      "retrieved_at": "2026-12-27"
+     },
+     "logo": {
+      "file": "Party of Progress and Socialism.png",
+      "url": "https://en.wikipedia.org/wiki/Special:FilePath/Party%20of%20Progress%20and%20Socialism.png",
+      "host": "wikipedia",
+      "license": "Fair use",
+      "non_free": true
+     },
+     "ideology_families": [
+      "socialist",
+      "liberal"
+     ]
+    },
+    "Q3550065": {
+     "entity": {
+      "qid": "Q3550065",
+      "label": "Constitutional Union"
+     },
+     "name": "Constitutional Union",
+     "kind": "party",
+     "alignment": "centre_right",
+     "alignment_raw": "centre-right",
+     "ideologies": [
+      {
+       "qid": "Q943197",
+       "label": "royalism"
+      },
+      {
+       "qid": "Q1043096",
+       "label": "liberal conservatism"
+      },
+      {
+       "qid": "Q729119",
+       "label": "economic liberalism"
+      }
+     ],
+     "groupings": [
+      {
+       "qid": "Q212712",
+       "label": "Liberal International"
+      }
+     ],
+     "colors": [
+      "#f29400"
+     ],
+     "founded_year": 1983,
+     "provenance": {
+      "kind": "wikidata",
+      "derivation": "structured",
+      "qid": "Q3550065",
+      "retrieved_at": "2026-12-27"
+     },
+     "logo": {
+      "file": "Constitutional Union (Morocco) logo.png",
+      "url": "https://en.wikipedia.org/wiki/Special:FilePath/Constitutional%20Union%20(Morocco)%20logo.png",
+      "host": "wikipedia",
+      "license": "Fair use",
+      "non_free": true
+     },
+     "ideology_families": [
+      "liberal",
+      "conservative"
+     ]
+    },
     "Q1630297": {
      "entity": {
       "qid": "Q1630297",
@@ -59448,57 +59815,6 @@
       "non_free": true
      }
     },
-    "Q3550065": {
-     "entity": {
-      "qid": "Q3550065",
-      "label": "Constitutional Union"
-     },
-     "name": "Constitutional Union",
-     "kind": "party",
-     "alignment": "centre_right",
-     "alignment_raw": "centre-right",
-     "ideologies": [
-      {
-       "qid": "Q943197",
-       "label": "royalism"
-      },
-      {
-       "qid": "Q1043096",
-       "label": "liberal conservatism"
-      },
-      {
-       "qid": "Q729119",
-       "label": "economic liberalism"
-      }
-     ],
-     "groupings": [
-      {
-       "qid": "Q212712",
-       "label": "Liberal International"
-      }
-     ],
-     "colors": [
-      "#f29400"
-     ],
-     "founded_year": 1983,
-     "provenance": {
-      "kind": "wikidata",
-      "derivation": "structured",
-      "qid": "Q3550065",
-      "retrieved_at": "2026-12-27"
-     },
-     "logo": {
-      "file": "Constitutional Union (Morocco) logo.png",
-      "url": "https://en.wikipedia.org/wiki/Special:FilePath/Constitutional%20Union%20(Morocco)%20logo.png",
-      "host": "wikipedia",
-      "license": "Fair use",
-      "non_free": true
-     },
-     "ideology_families": [
-      "liberal",
-      "conservative"
-     ]
-    },
     "Q3326668": {
      "entity": {
       "qid": "Q3326668",
@@ -59715,46 +60031,18 @@
        "standing": "government"
       },
       {
-       "party": null,
-       "name": "PS group",
+       "party": "Q1888857",
+       "name": "Party of Progress and Socialism",
        "seats": 22,
        "share": 0.0557,
-       "standing": "government",
-       "members": [
-        {
-         "name": "PPS",
-         "seats": 19,
-         "qid": "Q1888857"
-        },
-        {
-         "name": "FFD",
-         "seats": 2,
-         "qid": "Q3088478"
-        },
-        {
-         "name": "PND",
-         "seats": 1
-        }
-       ]
+       "standing": "government"
       },
       {
-       "party": null,
-       "name": "CDS group",
+       "party": "Q3550065",
+       "name": "Constitutional Union",
        "seats": 25,
        "share": 0.0633,
-       "standing": "backing",
-       "members": [
-        {
-         "name": "UC",
-         "seats": 17,
-         "qid": "Q3550065"
-        },
-        {
-         "name": "MDS",
-         "seats": 8,
-         "qid": "Q3326668"
-        }
-       ]
+       "standing": "backing"
       },
       {
        "party": "Q1630297",
@@ -59765,21 +60053,21 @@
       },
       {
        "party": "Q1255232",
-       "name": "Justice and Development Party (Morocco)",
+       "name": "Justice and Development Party",
        "seats": 54,
        "share": 0.1367,
        "standing": "opposition"
       },
       {
        "party": "Q1471276",
-       "name": "Popular Movement (Morocco)",
+       "name": "Popular Movement",
        "seats": 29,
        "share": 0.0734,
        "standing": "opposition"
       },
       {
        "party": "Q140277948",
-       "name": "Left Alliance (Morocco)",
+       "name": "Left Alliance",
        "seats": 8,
        "share": 0.0203,
        "standing": "opposition",
@@ -59798,7 +60086,7 @@
       },
       {
        "party": "Q12207699",
-       "name": "Equity Party (Morocco)",
+       "name": "Equity Party",
        "seats": 2,
        "share": 0.0051,
        "standing": "opposition"
@@ -59995,9 +60283,12 @@
     "governing": [
      "Q784586",
      "Q477273",
-     "Q2297130"
+     "Q2297130",
+     "Q1888857"
     ],
-    "backing": [],
+    "backing": [
+     "Q3550065"
+    ],
     "seats": 210,
     "seats_with_backing": 235,
     "minority": false,
@@ -61673,7 +61964,7 @@
       },
       {
        "party": null,
-       "name": "Independent",
+       "name": "Independent politician",
        "seats": 1,
        "share": 0.0123,
        "standing": "backing"
@@ -61715,7 +62006,7 @@
       },
       {
        "party": null,
-       "name": "Independent",
+       "name": "Independent politician",
        "seats": 3,
        "share": 0.037,
        "standing": "opposition"
@@ -64323,7 +64614,6 @@
        "seats": 10,
        "share": 0.0568,
        "standing": "government",
-       "alliance": "El Insaf",
        "members": [
         {
          "name": "UDP",
@@ -64338,7 +64628,6 @@
        "seats": 6,
        "share": 0.0341,
        "standing": "government",
-       "alliance": "El Insaf",
        "members": [
         {
          "name": "AND",
@@ -67627,7 +67916,7 @@
      "composition": [
       {
        "party": "Q1185837",
-       "name": "Democratic Action Party",
+       "name": "Democratic Action Party (Malaysia)",
        "seats": 40,
        "share": 0.1802,
        "standing": "government",
@@ -67635,7 +67924,7 @@
       },
       {
        "party": "Q1756601",
-       "name": "People's Justice Party",
+       "name": "People's Justice Party (Malaysia)",
        "seats": 27,
        "share": 0.1216,
        "standing": "government",
@@ -67643,7 +67932,7 @@
       },
       {
        "party": "Q4919308",
-       "name": "National Trust Party",
+       "name": "National Trust Party (Malaysia)",
        "seats": 8,
        "share": 0.036,
        "standing": "government",
@@ -67659,7 +67948,7 @@
       },
       {
        "party": "Q4921498",
-       "name": "Sarawak Peoples' Party",
+       "name": "Parti Rakyat Sarawak",
        "seats": 5,
        "share": 0.0225,
        "standing": "government",
@@ -67667,7 +67956,7 @@
       },
       {
        "party": "Q7423428",
-       "name": "Progressive Democratic Party",
+       "name": "Progressive Democratic Party (Malaysia)",
        "seats": 2,
        "share": 0.009,
        "standing": "government",
@@ -67778,7 +68067,7 @@
       },
       {
        "party": "Q140191522",
-       "name": "National Vision Party",
+       "name": "National Vision Party (Malaysia)",
        "seats": 6,
        "share": 0.027,
        "standing": "opposition",
@@ -71386,7 +71675,7 @@
      },
      "as_of": "2025-10-29",
      "retrieved_at": "2026-12-27",
-     "confidence": "high",
+     "confidence": "partial",
      "provenance": {
       "kind": "wikipedia",
       "derivation": "extracted",
@@ -71456,14 +71745,14 @@
       },
       {
        "party": "Q849580",
-       "name": "Socialist Party",
+       "name": "Socialist Party (Netherlands)",
        "seats": 3,
        "share": 0.04,
        "standing": "opposition"
       },
       {
        "party": "Q239539",
-       "name": "Christian Union",
+       "name": "Christian Union (Netherlands)",
        "seats": 3,
        "share": 0.04,
        "standing": "opposition"
@@ -71557,7 +71846,7 @@
     "seats": 66,
     "minority": true,
     "authority": "established",
-    "confidence": "high",
+    "confidence": "partial",
     "provenance": {
      "kind": "wikipedia",
      "derivation": "derived",
@@ -74065,7 +74354,7 @@
       },
       {
        "party": "Q1630365",
-       "name": "PRD",
+       "name": "Democratic Revolutionary Party",
        "seats": 12,
        "share": 0.169,
        "standing": "backing"
@@ -74079,7 +74368,7 @@
       },
       {
        "party": "Q3326718",
-       "name": "MOLIRENA",
+       "name": "Nationalist Republican Liberal Movement",
        "seats": 1,
        "share": 0.0141,
        "standing": "backing"
@@ -74114,7 +74403,7 @@
       },
       {
        "party": "Q112828175",
-       "name": "MOCA",
+       "name": "Another Way Movement",
        "seats": 3,
        "share": 0.0423,
        "standing": "opposition",
@@ -74862,6 +75151,34 @@
       "non_free": true
      }
     },
+    "Q7165740": {
+     "entity": {
+      "qid": "Q7165740",
+      "label": "People's Reform Party"
+     },
+     "name": "People's Reform Party",
+     "kind": "party",
+     "ideologies": [
+      {
+       "qid": "Q878445",
+       "label": "reformism"
+      }
+     ],
+     "groupings": [],
+     "colors": [
+      "#f08080"
+     ],
+     "founded_year": 1991,
+     "provenance": {
+      "kind": "wikidata",
+      "derivation": "structured",
+      "qid": "Q7165740",
+      "retrieved_at": "2026-12-27"
+     },
+     "ideology_families": [
+      "reformist"
+     ]
+    },
     "Q7844512": {
      "entity": {
       "qid": "Q7844512",
@@ -74926,7 +75243,7 @@
       },
       {
        "party": "Q7889106",
-       "name": "United Resources",
+       "name": "United Resources Party",
        "seats": 12,
        "share": 0.1008,
        "standing": "government"
@@ -74940,7 +75257,7 @@
       },
       {
        "party": "Q6970288",
-       "name": "National Alliance",
+       "name": "National Alliance Party",
        "seats": 4,
        "share": 0.0336,
        "standing": "government"
@@ -74954,14 +75271,14 @@
       },
       {
        "party": "Q16899473",
-       "name": "Social Democratic",
+       "name": "Social Democratic Party",
        "seats": 4,
        "share": 0.0336,
        "standing": "government"
       },
       {
        "party": "Q7197460",
-       "name": "People's First",
+       "name": "People's First Party",
        "seats": 4,
        "share": 0.0336,
        "standing": "government"
@@ -74982,14 +75299,14 @@
       },
       {
        "party": "Q109040940",
-       "name": "United Labour",
+       "name": "United Labour Party",
        "seats": 3,
        "share": 0.0252,
        "standing": "government"
       },
       {
        "party": null,
-       "name": "Advance PNG",
+       "name": "Advance PNG Party",
        "seats": 2,
        "share": 0.0168,
        "standing": "government"
@@ -75017,35 +75334,35 @@
       },
       {
        "party": "Q6811223",
-       "name": "Melanesian Alliance",
+       "name": "Melanesian Alliance Party",
        "seats": 1,
        "share": 0.0084,
        "standing": "government"
       },
       {
        "party": "Q7007765",
-       "name": "New Generation",
+       "name": "New Generation Party",
        "seats": 1,
        "share": 0.0084,
        "standing": "government"
       },
       {
        "party": "Q65042442",
-       "name": "Our Development",
+       "name": "Our Development Party",
        "seats": 1,
        "share": 0.0084,
        "standing": "government"
       },
       {
        "party": "Q7165591",
-       "name": "People's Labour",
+       "name": "People's Labour Party",
        "seats": 1,
        "share": 0.0084,
        "standing": "government"
       },
       {
        "party": "Q28223782",
-       "name": "PMC Party",
+       "name": "People's Movement for Change",
        "seats": 1,
        "share": 0.0084,
        "standing": "government"
@@ -75059,14 +75376,14 @@
       },
       {
        "party": "Q2069646",
-       "name": "People's Progress",
+       "name": "People's Progress Party",
        "seats": 1,
        "share": 0.0084,
        "standing": "government"
       },
       {
-       "party": null,
-       "name": "People's Reform",
+       "party": "Q7165740",
+       "name": "People's Reform Party",
        "seats": 1,
        "share": 0.0084,
        "standing": "government"
@@ -75141,6 +75458,7 @@
      "Q28223782",
      "Q24708",
      "Q2069646",
+     "Q7165740",
      "Q7844512"
     ],
     "backing": [],
@@ -78245,7 +78563,23 @@
        "name": "New Poland – Centre",
        "seats": 7,
        "share": 0.07,
-       "standing": "government"
+       "standing": "government",
+       "members": [
+        {
+         "name": "NP",
+         "seats": 3,
+         "qid": "Q136307667"
+        },
+        {
+         "name": "C",
+         "seats": 3,
+         "qid": "Q138337619"
+        },
+        {
+         "name": "Independent",
+         "seats": 1
+        }
+       ]
       },
       {
        "party": null,
@@ -78281,11 +78615,11 @@
       }
      ],
      "last_election": "2023-10-15",
-     "next_election": "2027",
+     "next_election": "2027-11-11",
      "mandate": {
-      "expected_end": "2027-12-31",
+      "expected_end": "2027-11-11",
       "inferred": false,
-      "state": "current"
+      "state": "due_soon"
      },
      "as_of": "2023-10-15",
      "retrieved_at": "2026-12-27",
@@ -81012,31 +81346,6 @@
       "nationalist"
      ]
     },
-    "Q1904908": {
-     "entity": {
-      "qid": "Q1904908",
-      "label": "Romanian ethnic minorities parties"
-     },
-     "name": "Romanian ethnic minorities parties",
-     "kind": "party",
-     "ideologies": [],
-     "groupings": [],
-     "colors": [],
-     "provenance": {
-      "kind": "wikidata",
-      "derivation": "structured",
-      "qid": "Q1904908",
-      "retrieved_at": "2026-12-27"
-     },
-     "logo": {
-      "file": "Parliamentary Group of National Minorities (Romania).svg",
-      "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Parliamentary%20Group%20of%20National%20Minorities%20(Romania).svg",
-      "host": "commons",
-      "license": "CC BY 4.0",
-      "non_free": false,
-      "credit": "WikiManUser21"
-     }
-    },
     "Q130612277": {
      "entity": {
       "qid": "Q130612277",
@@ -81344,7 +81653,7 @@
        "standing": "backing"
       },
       {
-       "party": "Q1904908",
+       "party": null,
        "name": "National minorities",
        "seats": 17,
        "share": 0.049,
@@ -81533,9 +81842,9 @@
       }
      ],
      "last_election": "2024-12-01",
-     "next_election": "2028",
+     "next_election": "2028-11-26",
      "mandate": {
-      "expected_end": "2028-12-31",
+      "expected_end": "2028-11-26",
       "inferred": false,
       "state": "current"
      },
@@ -81665,7 +81974,6 @@
     "backing": [
      "Q686228",
      "Q266582",
-     "Q1904908",
      "Q130612277"
     ],
     "seats": 92,
@@ -82116,7 +82424,7 @@
       },
       {
        "party": "Q1561673",
-       "name": "United Serbia",
+       "name": "United Serbia (2026 coalition)",
        "seats": 102,
        "share": 0.408,
        "standing": "government",
@@ -82179,42 +82487,42 @@
        "name": "Alliance of Vojvodina Hungarians",
        "seats": 2,
        "share": 0.008,
-       "standing": "non_attached"
+       "standing": "government"
       },
       {
        "party": "Q106506057",
        "name": "Alternative for Changes",
        "seats": 1,
        "share": 0.004,
-       "standing": "non_attached"
+       "standing": "government"
       },
       {
        "party": "Q3366611",
        "name": "Party for Democratic Action",
        "seats": 1,
        "share": 0.004,
-       "standing": "non_attached"
+       "standing": "government"
       },
       {
        "party": "Q659344",
        "name": "Ljudski",
        "seats": 1,
        "share": 0.004,
-       "standing": "non_attached"
+       "standing": "government"
       },
       {
        "party": "Q1264885",
        "name": "Party of Democratic Action of Sandžak",
        "seats": 1,
        "share": 0.004,
-       "standing": "non_attached"
+       "standing": "government"
       },
       {
        "party": "Q24084648",
        "name": "Justice and Reconciliation Party",
        "seats": 1,
        "share": 0.004,
-       "standing": "non_attached"
+       "standing": "government"
       }
      ],
      "last_election": "2026-10-25",
@@ -82241,10 +82549,16 @@
    "government": {
     "governing": [
      "Q140383774",
-     "Q1561673"
+     "Q1561673",
+     "Q1076922",
+     "Q106506057",
+     "Q3366611",
+     "Q659344",
+     "Q1264885",
+     "Q24084648"
     ],
     "backing": [],
-    "seats": 242,
+    "seats": 249,
     "minority": false,
     "authority": "established",
     "confidence": "high",
@@ -82827,7 +83141,7 @@
        "name": "Independent",
        "seats": 1,
        "share": 0.0022,
-       "standing": "non_attached"
+       "standing": "opposition"
       }
      ],
      "last_election": "2026-09-18",
@@ -91546,7 +91860,7 @@
       },
       {
        "party": "Q25543333",
-       "name": "Thai Liberal",
+       "name": "Thai Liberal Party",
        "seats": 1,
        "share": 0.002,
        "standing": "opposition"
@@ -94017,49 +94331,49 @@
      "composition": [
       {
        "party": "Q19077",
-       "name": "Justice and Development Party (Turkey)",
+       "name": "AK Party",
        "seats": 280,
        "share": 0.4667,
        "standing": "government"
       },
       {
        "party": "Q251077",
-       "name": "Nationalist Movement Party",
+       "name": "MHP",
        "seats": 46,
        "share": 0.0767,
        "standing": "backing"
       },
       {
        "party": "Q13583751",
-       "name": "Free Cause Party",
+       "name": "HÜDA PAR",
        "seats": 4,
        "share": 0.0067,
        "standing": "backing"
       },
       {
        "party": "Q942515",
-       "name": "Democratic Left Party (Turkey)",
+       "name": "DSP",
        "seats": 1,
        "share": 0.0017,
        "standing": "backing"
       },
       {
        "party": "Q140644267",
-       "name": "New Party (Turkey, 2026)",
+       "name": "YENİ Party",
        "seats": 89,
        "share": 0.1483,
        "standing": "opposition"
       },
       {
        "party": "Q725173",
-       "name": "Peoples' Equality and Democracy Party",
+       "name": "DEM Party",
        "seats": 56,
        "share": 0.0933,
        "standing": "opposition"
       },
       {
        "party": "Q19079",
-       "name": "Republican People's Party",
+       "name": "CHP",
        "seats": 43,
        "share": 0.0717,
        "standing": "opposition"
@@ -94106,42 +94420,42 @@
       },
       {
        "party": "Q59519227",
-       "name": "Workers' Party of Turkey (2017)",
+       "name": "TİP",
        "seats": 3,
        "share": 0.005,
        "standing": "opposition"
       },
       {
        "party": "Q61076978",
-       "name": "New Welfare Party",
+       "name": "YRP",
        "seats": 3,
        "share": 0.005,
        "standing": "opposition"
       },
       {
        "party": "Q18615419",
-       "name": "Democratic Regions Party",
+       "name": "DBP",
        "seats": 2,
        "share": 0.0033,
        "standing": "opposition"
       },
       {
        "party": "Q1335307",
-       "name": "Labour Party (Turkey)",
+       "name": "EMEP",
        "seats": 2,
        "share": 0.0033,
        "standing": "opposition"
       },
       {
        "party": "Q2067217",
-       "name": "Democrat Party (Turkey, 2007)",
+       "name": "DP",
        "seats": 1,
        "share": 0.0017,
        "standing": "opposition"
       },
       {
        "party": "Q1637009",
-       "name": "Felicity Party",
+       "name": "SAADET",
        "seats": 1,
        "share": 0.0017,
        "standing": "opposition"
