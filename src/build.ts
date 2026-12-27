@@ -15,7 +15,7 @@ import { familiesOf } from './resolve/ideology'
 import { sameHuman } from './resolve/names'
 import { electionSince } from './extract/elections'
 import { chamberSource } from './extract/source'
-import { governmentTypeLine, leaderLines } from './extract/leaders'
+import { governmentTypeLine, jointHolders, leaderLines } from './extract/leaders'
 import {
   classifyIdeologies,
   extractComposition,
@@ -750,7 +750,18 @@ const buildCountry = async (
       ) {
         leaders.head_of_government = null
       }
-      for (const claim of named.claimants ?? []) {
+      const equals = leaders.head_of_state
+        ? jointHolders(lines.fields, leaders.head_of_state.name)
+        : []
+      if (leaders.head_of_state && equals.length) {
+        leaders.head_of_state.co_holders = equals.map(({ name }) => ({ name }))
+      }
+      // An equal is not a rival. Nicaragua's co-president was reported as a
+      // claimant, which made the country read as having rival governments.
+      const claimants = (named.claimants ?? []).filter(
+        claim => !equals.some(person => sameHuman(person.name, claim.name))
+      )
+      for (const claim of claimants) {
         const target =
           claim.office === 'head_of_state' ? leaders.head_of_state : leaders.head_of_government
         if (!target || !claim.name) continue
@@ -763,7 +774,7 @@ const buildCountry = async (
       if (named.vacant_contested) vacantContested = true
       rivalAuthorities = [
         ...new Set(
-          (named.claimants ?? [])
+          claimants
             .map(claim => claim.authority)
             .filter((authority): authority is string => !!authority)
         ),

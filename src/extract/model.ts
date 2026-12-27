@@ -27,7 +27,7 @@ const PROMPT_VERSION = 'v19'
  * invalidating all ~450 composition extractions along with it, which is both
  * slow and a reason not to fix small things.
  */
-const LEADER_PROMPT_VERSION = 'v21'
+const LEADER_PROMPT_VERSION = 'v22'
 const API = 'https://api.anthropic.com/v1/messages'
 
 export interface ExtractedBloc {
@@ -360,6 +360,10 @@ Rules:
   holds the office — they died, resigned, were deposed or removed — the acting
   holder is not a representative at all, they are the officeholder, and the
   rule above applies instead.
+- A JOINT office lists its holders on one line: San Marino's two captains
+  regent, Andorra's co-princes, Nicaragua's co-presidents. Report the FIRST one
+  listed as head_of_state. The others are equals: never report them as
+  claimants, and never as head_of_government.
 - If the same person holds both, report that name for BOTH and same_person true.
 - If the country has no separate head of government (a presidential system),
   report head_of_government as the head of state and same_person true.

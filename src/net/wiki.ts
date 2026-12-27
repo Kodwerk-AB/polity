@@ -295,6 +295,25 @@ export const getArticle = async (title: string): Promise<PageRevision | undefine
 }
 
 /**
+ * Templates as the text they produce, one result per template.
+ *
+ * Kept for a day, not the usual month: the point of `{{Current leader}}` is
+ * that its answer changes while the article using it does not.
+ */
+export const expandTemplates = async (templates: string[]): Promise<string[] | undefined> => {
+  const separator = '\n@@@\n'
+  const url =
+    `https://en.wikipedia.org/w/api.php?action=expandtemplates&prop=wikitext` +
+    `&text=${encodeURIComponent(templates.join(separator))}&format=json`
+  const data = await fetchJson<{ expandtemplates?: { wikitext?: string } }>(
+    url,
+    24 * 60 * 60 * 1000
+  )
+  const parts = data?.expandtemplates?.wikitext?.split(separator).map(part => part.trim())
+  return parts?.length === templates.length ? parts : undefined
+}
+
+/**
  * An article's infobox as RENDERED text, with templates expanded.
  *
  * Some chambers write their seat counts as template lookups rather than

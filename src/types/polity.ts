@@ -191,7 +191,22 @@ export interface OfficeHolder {
    * the premiership separately, and Libya's two governments agree on nobody.
    */
   contested_by?: Claimant[]
+  /**
+   * Others who hold this same office EQUALLY — San Marino's second captain
+   * regent, Andorra's other co-prince, the rest of Bosnia's presidency.
+   *
+   * The record itself describes the first holder the source lists, so a
+   * consumer that shows one name keeps working. The order is the source's and
+   * carries no rank. Never a deputy, and never a rival: those are
+   * `contested_by`.
+   */
+  co_holders?: CoHolder[]
   provenance: Provenance
+}
+
+/** Somebody who shares an office. Named, and not otherwise described. */
+export interface CoHolder {
+  name: string
 }
 
 /**

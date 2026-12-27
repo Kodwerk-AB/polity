@@ -205,6 +205,22 @@
               "additionalProperties": false
             }
           },
+          "co_holders": {
+            "type": "array",
+            "description": "Others who hold this same office equally — San Marino's second captain regent, Andorra's other co-prince. This record describes the first holder the source lists; the order carries no rank. Never a deputy, and never a rival (see contested_by).",
+            "items": {
+              "type": "object",
+              "required": [
+                "name"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
           "office": {
             "type": "object",
             "required": [
@@ -1308,6 +1324,22 @@
                   "additionalProperties": false
                 }
               },
+              "co_holders": {
+                "type": "array",
+                "description": "Others who hold this same office equally — San Marino's second captain regent, Andorra's other co-prince. This record describes the first holder the source lists; the order carries no rank. Never a deputy, and never a rival (see contested_by).",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "name"
+                  ],
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
               "office": {
                 "type": "object",
                 "required": [
@@ -1534,6 +1566,22 @@
                           "type": "string"
                         },
                         "authority": {
+                          "type": "string"
+                        }
+                      },
+                      "additionalProperties": false
+                    }
+                  },
+                  "co_holders": {
+                    "type": "array",
+                    "description": "Others who hold this same office equally — San Marino's second captain regent, Andorra's other co-prince. This record describes the first holder the source lists; the order carries no rank. Never a deputy, and never a rival (see contested_by).",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "name"
+                      ],
+                      "properties": {
+                        "name": {
                           "type": "string"
                         }
                       },
@@ -2680,6 +2728,22 @@
                         "additionalProperties": false
                       }
                     },
+                    "co_holders": {
+                      "type": "array",
+                      "description": "Others who hold this same office equally — San Marino's second captain regent, Andorra's other co-prince. This record describes the first holder the source lists; the order carries no rank. Never a deputy, and never a rival (see contested_by).",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "name"
+                        ],
+                        "properties": {
+                          "name": {
+                            "type": "string"
+                          }
+                        },
+                        "additionalProperties": false
+                      }
+                    },
                     "office": {
                       "type": "object",
                       "required": [
@@ -2906,6 +2970,22 @@
                                 "type": "string"
                               },
                               "authority": {
+                                "type": "string"
+                              }
+                            },
+                            "additionalProperties": false
+                          }
+                        },
+                        "co_holders": {
+                          "type": "array",
+                          "description": "Others who hold this same office equally — San Marino's second captain regent, Andorra's other co-prince. This record describes the first holder the source lists; the order carries no rank. Never a deputy, and never a rival (see contested_by).",
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "name"
+                            ],
+                            "properties": {
+                              "name": {
                                 "type": "string"
                               }
                             },

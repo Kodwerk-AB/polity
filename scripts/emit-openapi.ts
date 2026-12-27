@@ -110,6 +110,12 @@ const officeHolder = {
         properties: { name: { type: 'string' }, authority: { type: 'string' } },
       },
     },
+    co_holders: {
+      type: 'array',
+      description:
+        "Others who hold this same office equally — San Marino's second captain regent, Andorra's other co-prince. This record describes the first holder the source lists; the order carries no rank. Never a deputy, and never a rival (see contested_by).",
+      items: { type: 'object', required: ['name'], properties: { name: { type: 'string' } } },
+    },
     office: entity,
     office_local: {
       type: 'string',
