@@ -1252,7 +1252,7 @@ export const build = async (only?: string[]): Promise<PolityDataset> => {
   }
 
   return {
-    schema_version: '1.0.0',
+    schema_version: '1.1.0',
     generated_at: new Date().toISOString(),
     countries,
     omissions,

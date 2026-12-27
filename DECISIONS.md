@@ -9,8 +9,10 @@ This file states each rule, in the order it fires, with the case that forced it.
 It exists so a consumer can decide whether they agree, and re-derive a different
 answer from the same fields if they do not.
 
-The counts below are from the current build: **196 countries, 276 chambers,
-2,108 seat rows, 1,403 parties.**
+The counts below are from the build of 21 December 2026 unless a passage says
+otherwise: **196 countries, 276 chambers, 2,176 seat rows, 1,419 parties.** That
+build predates the rules marked *(December 2026)*, so the next one will move
+them.
 
 ---
 
@@ -202,8 +204,8 @@ Umoja — 158" and its nine. Every row is true, but the chamber seats 349 and th
 rows summed to **686**: each seat counted twice, once under its party and once
 under its alliance.
 
-The header is identified **only** by the model's own `alliance` parent-link —
-never by arithmetic. An earlier version dropped any row whose seats equalled the
+The header is identified **only** by a parent-link — the model's own `alliance`,
+or since December 2026 the depth of the bullets — and never by arithmetic. An earlier version dropped any row whose seats equalled the
 sum of the rows beneath it, which is a common coincidence: it deleted the CDU
 from the Bundestag and the Conservatives from the Commons. A wrong drop silently
 removes a real party, which is worse than the double-count it fixes.
@@ -211,6 +213,31 @@ removes a real party, which is worse than the double-count it fixes.
 Members are kept and the header dropped, because "which parties sit in this
 parliament" is the question the data answers; the alliance survives on each
 member's `alliance` field.
+
+**Nested parties are separated before the model reads anything** *(December
+2026)*. The prompt used to ask it not to count a footnote's parties again, and
+it obeyed most of the time: Latvia published 141 seats of 100, Serbia 352 of
+250. `separateDetail` in `src/extract/rows.ts` now does it from the markup, in
+the three places an editor can nest a party:
+
+| where the parties are | what is seated | what becomes of the rest |
+| --- | --- | --- |
+| an `{{efn}}` on the row (Latvia, Israel, Spain, Italy) | the row | `members` on that row |
+| a `{{Collapsible list}}` titled by the row (Serbia) | the title | `members` on that row |
+| deeper bullets that list at least half the row (Kenya, Ireland) | the deeper rows | the row's name, as their `alliance` |
+| deeper bullets covering less than half (Kyrgyzstan) | the row | `members` on that row |
+
+The half is not a reconciliation. It only separates a list of what a group is
+made of from a remark about a corner of it: two of Eldik's seventeen belong to
+another party, and seating the two in its place would lose fifteen people. It
+cannot be "exactly equal", because group totals are kept by hand. Kenya's
+alliances are given as 179 and 158 over parties that sum to 176 and 161, and it
+is the parties that add up to the 337 in the header above them.
+
+`members` is detail and never extra seats. It keeps one level; Italy's third
+level, a party inside a component inside a group, is left out.
+
+Nothing here looks at the size of the chamber, so nothing is dropped to fit it.
 
 ---
 
@@ -260,6 +287,7 @@ settle it, and neither does `represents`.
 | condition | value |
 | --- | --- |
 | prose names a directorial system, federal council or ruling council | `collective` |
+| the head of state is vacant and there is a head of government (Haiti) | `head_of_government` |
 | no separate head of government | `head_of_state` |
 | prose names a parliamentary republic / system / democracy | `head_of_government` |
 | `presidential_republic`, `one_party_state`, `dominant_party_state`, `theocracy`, `military_junta` | `head_of_state` |
@@ -269,7 +297,7 @@ settle it, and neither does `represents`.
 | `semi_presidential_republic` | prose decides; president by default |
 | anything else | `head_of_state` |
 
-Result: `head_of_state` 105, `head_of_government` 90, `collective` 1.
+Result: `head_of_state` 113, `head_of_government` 82, `collective` 1.
 
 **Two simpler rules were tried first and both failed**, in opposite directions,
 which is why this field exists rather than being derived at read time.
@@ -308,10 +336,6 @@ against current reporting.
   hand the country to President Zardari. The prose says "Federal parliamentary
   Islamic republic" and Shehbaz Sharif governs; prose outranks `form` here.
 
-**Known defect it inherits.** Canada reads `head_of_state` because
-`head_of_government` is null upstream — the field is correct given its input,
-and the input is wrong.
-
 ---
 
 ## `confidence` — how far to trust a chamber
@@ -322,11 +346,20 @@ and the input is wrong.
 | `partial` | some rows unresolved, or the source was imprecise, or no election date, or mostly residual rows |
 | `high` | none of the above |
 
-Result: `high` 156, `partial` 47, `flagged` 70.
+Result: `high` 154, `partial` 39, `flagged` 83.
 
 `flagged` is not a hidden record — it ships, with the reason. Errors are
 published rather than fixed silently, because a consumer that knows a chamber
 is doubtful can route around it, and one handed a confident wrong answer cannot.
+
+**Being flagged used to silence the validator** *(fixed December 2026)*. The
+seat check skipped flagged chambers, on the reasoning that the consumer had
+already been told. Whoever maintains the data had not: 24 overfull chambers
+shipped beside an empty `issues.json` and commits reading "0 errors". Overfull
+chambers, empty compositions, superseded leaders, omitted countries and leaders
+whose own description closes their term are now warnings. The same dataset
+reports 71 of them and still no errors. Errors block a rebuild; warnings are
+counted in its commit message and do not.
 
 ---
 
@@ -337,7 +370,10 @@ somebody, no leader may be a placeholder or a governor general or carry markup,
 the same person must not fill both offices, a chamber must not seat more members
 than it has, and a government block must not be empty where a chamber is seated.
 
-**Zero high-severity findings.** No placeholder names, no representatives in a
+*This audit is from August 2026. It is kept for its reasoning, and what it
+missed is listed under "What the December 2026 review found".*
+
+**Zero high-severity findings, by those rules.** No placeholder names, no representatives in a
 head-of-state slot, no markup in a name, no country whose `executive_power`
 resolves to nobody, no country with one person silently filling both offices,
 and no high-confidence chamber seating more members than it holds.
@@ -357,20 +393,19 @@ Jul), Peru's Fujimori (28 Jul), Iraq's al-Zaidi (14 May), Iran's Mojtaba
 Khamenei (8 Mar), Nepal's Balen Shah (27 Mar), and the two post-coup
 transitional administrations in Madagascar and Guinea-Bissau.
 
-**21 chambers seat more members than they hold**, and every one of them is
-already `flagged` or `partial` — none claims high confidence. The cause is
-usually `{{efn}}` footnote nesting: Bolivia's senate lists PDC (16) and Unity
-(7) as government, then restates their member parties *inside footnotes*, so a
-flat reading counts 44 seats in a 36-seat chamber. Senegal's +10 is the same
-shape.
+**21 chambers seated more members than they hold**, and every one of them was
+already `flagged` or `partial`. By 21 December it was 24, all flagged, and they
+turned out not to have one cause. Twelve were nesting, and are separated by rule
+now (see `standing`). The other twelve are listed under "Known open defects".
 
 A greedy fix — keep the largest rows that sum to the declared size — reconciles
 all of them exactly, and is wrong: it deletes real parties to make arithmetic
-work. That is the same error as the alliance-header rule that once removed the
+work. The nested rows were separable all along, from the markup. That is the same error as the alliance-header rule that once removed the
 CDU from the Bundestag. The rows stay, the chamber stays flagged, and the
 consumer is told rather than misled.
 
-**29 countries have an empty government block**, and most legitimately:
+**29 countries had an empty government block** (43 by 21 December), and most
+legitimately:
 
 | why | count |
 | --- | --- |
@@ -441,24 +476,89 @@ distinguishing test was already in the older "personal representative" rule —
 - **283 future-dated fields** — all `next_election` and `expected_end`, future
   by definition. One real violation, Hungary, now fixed.
 
-Eight chambers remain one to five seats short of their declared size at `high`
-confidence — vacancies and speakers' seats, which is ordinary parliamentary life
+Nine chambers are one seat short of their declared size at `high` confidence — vacancies and speakers' seats, which is ordinary parliamentary life
 rather than a reading error.
+
+---
+
+## What the December 2026 review found
+
+Four months of rebuilds had accumulated errors that every check above passed.
+Most came from a rule that could correct a value and had no way to say it was
+missing.
+
+**The published copy had stopped.** Rebuilds push with the default
+`GITHUB_TOKEN`, and GitHub does not start `on: push` workflows for those. Twelve
+weekly rebuilds succeeded while the site stayed at 15 August. The rebuild now
+starts the deploy itself, and both workflows fail if the live `generated_at` is
+behind `main`.
+
+**Two people were one person if any two words nearly matched.** Every pair of
+words was compared and two edits were always allowed, so "tok" matched "pak",
+"de" matched "té", and a departed leader was kept over the one the article
+named: Kim Tok-hun over Pak Thae-song, Rui Duarte de Barros over Ilídio Vieira
+Té, Fiamē Naomi Mataʻafa over Laʻauli Leuatea Schmidt.
+
+`sameHuman` now needs every word of the shorter name to find a partner in the
+longer, with an edit budget that grows with word length and is zero below five
+letters. Particles and titles are ignored, one short word never decides, and
+regnal numbers must agree. Old and new were run over all 332 current offices: 15
+answers changed, all from a wrong match to a right one. Comparing every leader
+with every other, and not only within an office, then caught two the first pass
+got wrong: Frederik X and Mette Frederiksen, Ibrahim Iskandar and Anwar Ibrahim.
+
+**Long citations deleted officeholders.** Lines over 260 characters are refused,
+as paragraphs, and the length included the footnotes. Seventeen countries lost at
+least one line. Footnotes come off first now, and comments before those: Congo's
+prime minister follows a `-->` on the same line and was not seen as a field.
+
+**A name can live in a shared template.** San Marino writes `{{current
+leader|San Marino|Captains Regent}}`, so its article never changes and the April
+2025 regents stayed. These are expanded, and cached for a day instead of a month
+because the answer changes while the article does not.
+
+**Joint offices** list equals on one line: San Marino's captains regent,
+Andorra's co-princes, Bosnia's presidency, Nicaragua's co-presidents. The first
+listed fills `head_of_state` and the others go in its `co_holders`. An array
+would have been truer and would have changed the type of a field every consumer
+reads, for four countries.
+
+**An office can be filled and emptied, not only corrected.** A prime minister
+only the article named was dropped (Uzbekistan, Chad), and one it called vacant
+was kept (Haiti, whose transitional council was dissolved on 7 February). An
+office created from the article carries a name, an `extracted` provenance and a
+Q-id only where the article links an item for a human. It has no dates or
+portrait, because the article gave none. A vacancy is listed in
+`vacant_offices`, and needs the word: a title with nothing beside it is a gap in
+the article and keeps the structured holder.
+
+A replaced leader used to keep the predecessor's Q-id and description, which had
+Fiji's president reading "6th President of Fiji (2021-2024)". The record is now
+built new instead of being edited, so nothing can be left behind.
+
+**A country survives its legislature.** Burkina Faso was omitted because its one
+P194 statement closed with the January 2022 coup. The last legislature to close
+now stands for what the country had, as it already did for Mali and Niger, and
+`legislature` says it is suspended, since when, and what replaced it. An
+election held after the dissolution outranks it: Myanmar's houses are marked
+dissolved in 2021 and list members elected in December 2025. Where the source
+names no legislature at all the country is published with no chambers and
+`state: unresolved`, which is a statement about the source.
 
 ---
 
 ## Known open defects
 
+
 Stated plainly rather than left for a consumer to discover:
 
 - **Kazakhstan** — the 2026 constitution abolished both chambers on 1 July 2026
   and replaced them with a unicameral 145-seat Kurultai, first elected on **23
-  August 2026** — which has not happened yet. We still record one 50-seat
-  "Senate".
+  August 2026**. The 21 December build still records one 50-seat "Senate" with
+  no composition.
 
-  Everything needed is already published and correct: the article
-  `Kurultai (Kazakhstan)` states 145 seats and honestly lists its composition as
-  `Vacant (145)`, and the Wikidata item **Q138020507** ("Kurultai of Kazakhstan")
+  When this was written in August, the article `Kurultai (Kazakhstan)` stated
+  145 seats, and the Wikidata item **Q138020507** ("Kurultai of Kazakhstan")
   carries P1342 = 145 and is classed as a legislature. The single missing link
   is Kazakhstan's own P194, which still points only at Q2995409, the old
   Parliament with the Senate and Mäjilis as its parts. One upstream statement
@@ -497,13 +597,23 @@ Stated plainly rather than left for a consumer to discover:
   since 2024". A label is one edit away from anything; a sitelink is the title
   of a real page, so replacing it means moving an article.
 
-  `personName` now prefers the article title where the label shares NO word with
+  `personName` prefers the article title where the label shares NO word with
   it. Measured across all 319 leaders: 57 differ, and almost all are spelling —
   Lukashenka/Lukashenko, Poudel/Paudel, a dropped accent, an added "Pope" — which
   keep the label. Exactly four are wholly disjoint, and the sitelink is better on
   every one: Tuvalu's "Ben Do", Eswatini's "Edeupa Yerimin" (a second live
   vandalism, for Russell Dlamini), and the Kazakh and Nigerien transliterations
   where the article title is the more standard spelling.
+
+  **That was not enough.** "Mojtaba Khamenei is dead" shares two words with the
+  title and was published. *(December 2026)* A label that adds ordinary words to
+  the title is refused too: verbs, articles and years, anything a sentence has
+  and a name does not. Longer names, regnal styles and ordinals ("8th Lord
+  Fakafānua") are kept. Over all 332 current leaders only Khamenei's changes.
+
+  A repaired label can still take up to 30 days to arrive, because entities are
+  cached that long. That is a trade against request volume and has not been
+  changed.
 
 - **Pakistan** — `form: theocracy`, described above.
 - ~~**`represents`** — all three absolute monarchies read `ceremonial`.~~
@@ -514,12 +624,42 @@ Stated plainly rather than left for a consumer to discover:
   them, and is stated outright on all four.
 - ~~**`as_of` fallback** — presents a data gap as a fresh observation.~~
   **Disclosed.** The fallback remains (there is no date to report), but it is no
-  longer silent: `as_of_is_fallback: true` marks all 49 affected chambers, so a
+  longer silent: `as_of_is_fallback: true` marks all 46 affected chambers, so a
   gap wearing today's date is now distinguishable from an observation made
   today. It was previously inferable only by comparing `as_of` to
   `retrieved_at` and knowing the rule.
-- **Bolivia's Senate** — composition sums to 52 in a 36-seat chamber, with no
-  alliance nesting to explain it.
+- ~~**Bolivia's Senate** — composition sums to 52 in a 36-seat chamber, with no
+  alliance nesting to explain it.~~ **Fixed, and the diagnosis was wrong.** There
+  was nesting: three of its rows list their parties in footnotes. The top-level
+  rows sum to exactly 36.
+- **Chambers whose SOURCE does not add up.** These stay overfull and flagged,
+  with a warning. In each, the article's own top-level rows sum to the number
+  shown, so there is nothing nested to separate:
+
+  | chamber | rows / size | what the article does |
+  | --- | --- | --- |
+  | Romania, Deputies | 347 / 330 | the opposition header says 127 and its rows sum to 145; "United for Romania (17)" looks listed on top of the rows it came from |
+  | Burundi, Assembly | 111 / 100 | 100 are elected and more are co-opted; `seats` states only the 100 |
+  | Ukraine, Rada | 453 / 450 | the headers sum to 452, and the opposition's 69 heads rows summing to 70 |
+  | Myanmar, Amyotha | 227 / 224 | rows against the stated size |
+  | São Tomé, Assembly | 57 / 55 | the same |
+  | Zimbabwe, both houses | 281 / 280, 91 / 90 | the presiding officer is a row and not in the size |
+  | Argentina, Senate | 73 / 72 | rows against the stated size |
+  | Lebanon | 129 / 128 | the supporting rows sum to 47 under a header of 46 |
+  | Papua New Guinea | 119 / 118 | rows against the stated size |
+  | Rwanda, Deputies | 81 / 80 | the same |
+  | South Africa, NCOP | 91 / 90 | each row is a "24 + 19" split, and they sum to 91 |
+
+  Japan's lower house joins them once re-read: its article now gives 17
+  independents under a header of 6. The remedy is an edit to the article. The
+  rule that drops rows until the sum fits is refused above.
+- **`superseded` can mean the opposite of what it says.** With `derivation:
+  'derived'` it means the person's own record has no office still open. That is
+  how a departed leader looks, and also one who has just arrived and whose item
+  has not caught up. The five in the December build are the second kind: their
+  countries' articles still name them, and Paraguay's Pedro Alliana had a closed
+  vice presidency and no presidency yet. They are warnings now. The rule has not
+  been changed.
 
 ---
 

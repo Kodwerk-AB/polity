@@ -130,9 +130,21 @@ those and the arithmetic does not balance without them.
 
 **Head of state ≠ head of government.** When one person holds both,
 `head_of_government` is explicitly `null` rather than a repeated entry — so "the
-same person" is distinguishable from "we only found one". `represents` records
+same person" is distinguishable from "we only found one". An office that exists
+and stands empty is `null` too, and named in `vacant_offices`: that is the only
+way `head_of_state` is null by design. Where two people hold one office equally,
+as San Marino's captains regent do, the others are in `co_holders`. `represents` records
 which office speaks *politically* and which *ceremonially*: Germany's Chancellor
 at the G7, the President signing treaties.
+
+**A country outlives its parliament.** Where no legislature is sitting, the
+country is still published with its leaders, and `legislature` says so:
+`suspended`, with the date and any body that replaced it, or `unresolved`, which
+is the one case where `chambers` is empty.
+
+**A bloc's own parties are detail.** `composition[].members` lists the parties
+inside an alliance that is seated as one row. They are the same people as the
+row's `seats`, so they are never added to a total.
 
 **Contestation is its own axis.** North Korea's Supreme People's Assembly is a
 real building with real members who really meet; what is fictional is the
@@ -234,6 +246,11 @@ change that removes a field or narrows an enum arrives at `/v2/` with `/v1/`
 still served. `schema_version` inside the file is the precise semver, and
 `generated_at` is when the build ran.
 
+**1.1.0** adds `vacant_offices`, `legislature`, `co_holders` and
+`composition[].members`, and is stricter to read in two places. `head_of_state`
+can be `null`, and `person.qid` can be missing, where the article names a leader
+Wikidata has no item for. No field was removed.
+
 **Pin what you rely on.** The dataset is rebuilt weekly and a composition
 changes whenever a parliament does, so treat every value as current-at-a-date:
 `chambers[].as_of` is the election a composition describes, and
@@ -265,12 +282,15 @@ Every derived field's rules are written down in
 **[DECISIONS.md](DECISIONS.md)** — in the order they fire, with the case that
 forced each one, and the open defects named rather than left to be discovered.
 
-Three fields carry that judgement in the data itself:
+Three fields carry that judgement in the data itself, and one file beside it:
 
-- **`confidence`** — `high` / `partial` / `flagged` per chamber. 159 of 273 are
-  `high`. A `flagged` chamber still ships, with the reason.
+- **`confidence`** — `high` / `partial` / `flagged` per chamber. 154 of 276 are
+  `high`. A `flagged` chamber still ships, and `data/issues.json` says why.
 - **`provenance`** — whether a value was read from a structured property,
   parsed, extracted by a model, or entered by hand, plus the exact `revid`.
+- **`data/issues.json`** — every error and warning from the last build. An error
+  stops the build. A warning is published: a chamber seating more members than
+  it has, one with no composition, a leader the sources disagree about.
 - **`mandate`** — which chambers are near the end of a term, so you re-check
   the handful that matter rather than distrusting all 193.
 

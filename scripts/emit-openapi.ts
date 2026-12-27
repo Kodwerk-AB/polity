@@ -459,7 +459,7 @@ const spec = {
   openapi: '3.1.0',
   info: {
     title: 'polity',
-    version: '1.0.0',
+    version: '1.1.0',
     description:
       "Every country's government, parliament and parties — as structured, typed, verifiable data. Generated from Wikidata and Wikipedia, rebuilt on a schedule, published as static JSON.",
     license: { name: 'ODbL-1.0', url: 'https://opendatacommons.org/licenses/odbl/1-0/' },
