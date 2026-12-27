@@ -13,9 +13,10 @@ import { executivePowerOf, formFromProse, governmentForm, leadersOf } from './re
 import { democracyScore, FREE_ELECTION_SCORE, type DemocracyScore } from './resolve/democracy'
 import { familiesOf } from './resolve/ideology'
 import { sameHuman } from './resolve/names'
+import { reconcileLeaders } from './resolve/reconcile'
 import { electionSince } from './extract/elections'
 import { chamberSource } from './extract/source'
-import { governmentTypeLine, jointHolders, leaderLines } from './extract/leaders'
+import { governmentTypeLine, leaderLines } from './extract/leaders'
 import {
   classifyIdeologies,
   extractComposition,
@@ -29,6 +30,7 @@ import type {
   ChamberRole,
   Confidence,
   Contestation,
+  LeaderRole,
   Recognition,
   SelectionMethod,
   SpectrumBand,
@@ -36,7 +38,6 @@ import type {
 import type {
   Chamber,
   Entity,
-  OfficeHolder,
   Government,
   ImageRef,
   Party,
@@ -597,54 +598,16 @@ interface BuildResult {
   omission?: { iso: string; reason: string }
 }
 
-/** Wikitext leftovers that mean the field held no readable name. */
-/**
- * Text that is a description of an officeholder rather than one.
+/** The articles among these that are about a person, with their Q-ids.
  *
- * The model is told not to return these, and this is the second line: Canada's
- * infobox holds `{{Current Canadian monarch}}`, and a stripped template reads
- * as the perfectly plausible "Current Canadian monarch". A title standing in
- * for a person is worse than an absent leader, because nothing downstream can
- * tell it is wrong.
- */
-const NOT_A_NAME =
-  /^\s*$|\{\{|^<|^(current|the |incumbent|reigning|prime minister|president|monarch|king|queen|chancellor|premier|governor|vacant|tbd|none|unknown)\b|\b(monarch|of the united|of canada|unknown)\b/i
-
-/**
- * Put the article's name into the record.
- *
- * Same person: nothing to do — the structured entry already describes them.
- * Different person: the name replaces the entry, and every structured field
- * describing the PREVIOUS holder goes with it. Keeping a start date, portrait
- * or party from the person who left would attach one person's biography to
- * another's name, which is worse than having none.
- */
-const applyNamedLeader = (
-  held: OfficeHolder | null,
-  claimed: string | undefined,
-  source: { article: string; revid: number },
-  retrieved: string
-): void => {
-  if (!held || !claimed || NOT_A_NAME.test(claimed.trim())) return
-  const name = claimed.replace(/\s*\(.*?\)\s*/g, ' ').replace(/\s+/g, ' ').trim()
-  if (!name || sameHuman(held.name, name)) return
-
-  held.name = name
-  held.superseded = true
-  delete held.since
-  delete held.born_year
-  delete held.portrait
-  delete held.office
-  held.party = null
-  held.person = { qid: held.person.qid }
-  held.provenance = {
-    kind: 'wikipedia',
-    derivation: 'extracted',
-    article: source.article,
-    revid: source.revid,
-    retrieved_at: retrieved,
-    model: 'claude-haiku-4-5',
-  }
+ *  An officeholder's link can redirect to a list or an office, and an
+ *  identifier for "List of prime ministers of Chad" is worse than none. */
+const peopleAmong = async (titles: string[]): Promise<Map<string, QID>> => {
+  const found = await resolveArticles(titles)
+  const entities = await getEntities([...found.values()], 'claims')
+  return new Map(
+    [...found].filter(([, qid]) => openClaimIds(entities[qid], 'P31').includes('Q5'))
+  )
 }
 
 const buildCountry = async (
@@ -658,6 +621,7 @@ const buildCountry = async (
   let contested = false
   let vacantContested = false
   let rivalAuthorities: string[] = []
+  let vacantOffices: LeaderRole[] = []
   const countryEntity = (await getEntities([countryQid], 'claims|labels'))[countryQid]
   // "Ethiopian", "Guinean", "Swedish" — what an election article is named for.
   const demonym = ((countryEntity?.claims?.P1549 ?? [])
@@ -721,43 +685,25 @@ const buildCountry = async (
   if (lines) {
     const named = await extractLeaders(hashOf(lines.text), lines.text, countryName)
     if (named) {
-      applyNamedLeader(leaders.head_of_state, named.head_of_state, lines, retrieved)
-      if (!named.same_person) {
-        applyNamedLeader(leaders.head_of_government, named.head_of_government, lines, retrieved)
-      }
-      // The article lists every office a country has. Where it names NO head of
-      // government, the country does not have one — and a stale Wikidata
-      // statement is all that was keeping it. Ghana's article names a president,
-      // a vice-president, a speaker and a chief justice, and no prime minister,
-      // because the office does not exist; the record was carrying Nana
-      // Akufo-Addo, a president two years out of office, in the slot.
-      // The article lists every office a country has, so it settles whether a
-      // separate head of government exists at all. Ghana's names a president, a
-      // vice-president, a speaker and a chief justice and no prime minister —
-      // because the office does not exist — while Wikidata's stale P6 was still
-      // filling the slot with a president two years out of office.
-      //
-      // Both shapes mean the same thing: one person holds both offices.
-      // An office the article LISTS but cannot name readably is not an office
-      // the country lacks. Antigua writes its prime minister as a template, and
-      // reading that as "no head of government" dropped Gaston Browne — whom
-      // Wikidata holds correctly — and left the monarch as the executive.
-      const unreadable = new Set(named.unreadable ?? [])
-      if (
-        leaders.head_of_government &&
-        !unreadable.has('head_of_government') &&
-        (named.same_person || !named.head_of_government)
-      ) {
-        leaders.head_of_government = null
-      }
-      const equals = leaders.head_of_state
-        ? jointHolders(lines.fields, leaders.head_of_state.name)
-        : []
-      if (leaders.head_of_state && equals.length) {
-        leaders.head_of_state.co_holders = equals.map(({ name }) => ({ name }))
-      }
+      const settled = reconcileLeaders(form, leaders, {
+        fields: lines.fields,
+        named,
+        people: await peopleAmong(
+          lines.fields.flatMap(field =>
+            field.names.map(person => person.article).filter((title): title is string => !!title)
+          )
+        ),
+        article: lines.article,
+        revid: lines.revid,
+        retrieved,
+      })
+      leaders.head_of_state = settled.head_of_state
+      leaders.head_of_government = settled.head_of_government
+      vacantOffices = settled.vacant_offices
+
       // An equal is not a rival. Nicaragua's co-president was reported as a
       // claimant, which made the country read as having rival governments.
+      const equals = leaders.head_of_state?.co_holders ?? []
       const claimants = (named.claimants ?? []).filter(
         claim => !equals.some(person => sameHuman(person.name, claim.name))
       )
@@ -780,10 +726,6 @@ const buildCountry = async (
         ),
       ]
     }
-  }
-
-  if (!leaders.head_of_state) {
-    return { omission: { iso, reason: 'no head of state resolved' } }
   }
 
   const chamberRefs = await chambersOf(countryQid)
@@ -1139,8 +1081,10 @@ const buildCountry = async (
     confidence:
       !governingRows.length ||
       contested ||
-      leaders.head_of_state?.superseded ||
-      leaders.head_of_government?.superseded
+      vacantOffices.length ||
+      [leaders.head_of_state, leaders.head_of_government].some(
+        holder => holder?.superseded || holder?.provenance.derivation === 'extracted'
+      )
         ? 'flagged'
         : primary.confidence,
     provenance: {
@@ -1159,7 +1103,8 @@ const buildCountry = async (
     form,
     prose ? [...form_raw, prose] : form_raw,
     !!leaders.head_of_government,
-    iso
+    iso,
+    vacantOffices
   )
 
   // A collective executive has no single head of government, by definition.
@@ -1187,6 +1132,7 @@ const buildCountry = async (
       ...(democracy ? { democracy: { ...democracy, source: 'vdem' as const } } : {}),
       head_of_state: leaders.head_of_state,
       head_of_government: headOfGovernment,
+      ...(vacantOffices.length ? { vacant_offices: vacantOffices } : {}),
       parties,
       chambers,
       government,

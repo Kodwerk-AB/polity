@@ -7,6 +7,7 @@ import type {
   ExecutivePower,
   Recognition,
   IdeologyFamily,
+  LeaderRole,
   ImageHost,
   ImageRestriction,
   MandateState,
@@ -122,7 +123,15 @@ export interface ImageRef {
  * unresolvable party leaves `party: null` and lowers `confidence`.
  */
 export interface OfficeHolder {
-  person: Entity
+  /**
+   * The person, as an entity where one is known.
+   *
+   * `qid` is absent when the name was read from an article that links no
+   * identifiable person. It used to be left pointing at the PREDECESSOR in that
+   * case, which is the one wrong answer a join key can give: absence is
+   * honest, and somebody else's identifier silently is not.
+   */
+  person: Partial<Entity>
   name: string
   /**
    * The office itself — "Prime Minister of Sweden", as an entity.
@@ -172,9 +181,13 @@ export interface OfficeHolder {
    *
    * Set means the NAME came from the country's article because the structured
    * record named somebody who has left. The name is current; the fields that
-   * would describe them — start date, portrait, party, entity id — are absent,
-   * because those belonged to the previous holder and attaching them here would
-   * give one person another's biography.
+   * would describe them — start date, birth year, description, portrait, party
+   * — are absent, because those belonged to the previous holder and attaching
+   * them here would give one person another's biography. `person.qid` is the new
+   * holder's own, or absent.
+   *
+   * With `derivation: 'derived'` instead, no article name was available: this
+   * is still the structured name, and the person's own record says they left.
    */
   superseded?: boolean
   /**
@@ -207,6 +220,8 @@ export interface OfficeHolder {
 /** Somebody who shares an office. Named, and not otherwise described. */
 export interface CoHolder {
   name: string
+  /** Present when the source links an article about a person. */
+  qid?: QID
 }
 
 /**
@@ -504,13 +519,21 @@ export interface Polity {
   /** Every raw P122 label at preferred rank, unfolded. */
   form_raw: string[]
   /**
-   * Head of state, always present for a sovereign state.
-   * Head of government is `null` when the SAME PERSON holds both offices —
-   * explicitly, rather than by repeating the entry, so "one person" is
-   * distinguishable from "we only found one".
+   * Head of state, or `null` when nobody holds the office — Haiti since its
+   * transitional council was dissolved. Head of government is `null` when the
+   * SAME PERSON holds both offices — explicitly, rather than by repeating the
+   * entry, so "one person" is distinguishable from "we only found one".
+   *
+   * A null whose office is listed in `vacant_offices` is a vacancy the source
+   * states. A null head of state NOT listed there could not be resolved.
    */
-  head_of_state: OfficeHolder
+  head_of_state: OfficeHolder | null
   head_of_government: OfficeHolder | null
+  /**
+   * Offices that exist and stand empty, as the country's article states it.
+   * Absent when none does, which is nearly always.
+   */
+  vacant_offices?: LeaderRole[]
   /**
    * Which of the two offices actually runs the government.
    *

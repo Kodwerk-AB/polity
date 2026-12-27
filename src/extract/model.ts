@@ -376,7 +376,11 @@ Rules:
 - The fields carry editorial debris: stray quote= parameters, footnote markers,
   parenthetical notes like (interim) or (acting). Report the NAME only, without
   the note — but set disputed true when the text says the office is contested,
-  disputed, vacant, or claimed by more than one person.
+  disputed, or claimed by more than one person.
+- VACANT is not a dispute. Where a name reads "Vacant", omit that office and
+  leave disputed alone. Never move somebody up to fill it: Haiti lists a vacant
+  presidency above its prime minister, so report head_of_government only,
+  with same_person false.
 - A title with no name beside it means nobody is recorded. Omit that office
   rather than borrowing a name from another line.
 - Report a PERSON'S NAME, never a description of one. Canada's field holds

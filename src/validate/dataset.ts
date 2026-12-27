@@ -51,15 +51,17 @@ const validateCountry = (
   if (!QID.test(polity.entity.qid)) note(iso, 'error', `entity qid "${polity.entity.qid}" malformed`)
   if (!GOVERNMENT_FORMS.includes(polity.form)) note(iso, 'error', `unknown form "${polity.form}"`)
 
-  // A sovereign state has a head of state. Nothing else is a fact about
-  // every country, which is why this is the only presence check.
-  if (!polity.head_of_state) note(iso, 'error', 'no head of state')
+  // An office can stand empty, and the record says so. A null nobody explains
+  // is a gap in what we read: worth seeing, not worth losing the country over.
+  if (!polity.head_of_state && !polity.vacant_offices?.includes('head_of_state')) {
+    note(iso, 'warning', 'no head of state resolved')
+  }
 
   // The null is load-bearing: it means one person holds both offices. A
   // head of government that merely REPEATS the head of state is the bug it
   // exists to prevent.
   if (
-    polity.head_of_government &&
+    polity.head_of_government?.person.qid &&
     polity.head_of_government.person.qid === polity.head_of_state?.person.qid
   ) {
     note(iso, 'error', 'head of government duplicates head of state instead of being null')

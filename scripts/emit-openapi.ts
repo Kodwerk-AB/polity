@@ -5,6 +5,7 @@ import {
   EXECUTIVE_POWERS,
   RECOGNITION,
   IDEOLOGY_FAMILIES,
+  LEADER_ROLES,
   CHAMBER_ROLES,
   CONFIDENCE,
   CONTESTATION,
@@ -94,7 +95,12 @@ const officeHolder = {
   type: 'object',
   required: ['person', 'name', 'party', 'represents', 'provenance'],
   properties: {
-    person: entity,
+    person: {
+      ...entity,
+      required: [],
+      description:
+        "qid is absent when the name was read from an article that links no identifiable person. It is never the predecessor's.",
+    },
     name: { type: 'string' },
     superseded: {
       type: 'boolean',
@@ -114,7 +120,11 @@ const officeHolder = {
       type: 'array',
       description:
         "Others who hold this same office equally — San Marino's second captain regent, Andorra's other co-prince. This record describes the first holder the source lists; the order carries no rank. Never a deputy, and never a rival (see contested_by).",
-      items: { type: 'object', required: ['name'], properties: { name: { type: 'string' } } },
+      items: {
+        type: 'object',
+        required: ['name'],
+        properties: { name: { type: 'string' }, qid: { type: 'string', pattern: '^Q[0-9]+$' } },
+      },
     },
     office: entity,
     office_local: {
@@ -386,7 +396,17 @@ const polity = {
     ),
     form: enumOf(GOVERNMENT_FORMS, 'Folded from Wikidata P122 at preferred rank.'),
     form_raw: { type: 'array', items: { type: 'string' } },
-    head_of_state: officeHolder,
+    head_of_state: {
+      oneOf: [officeHolder, { type: 'null' }],
+      description:
+        'Null when nobody holds the office (listed in vacant_offices) or, rarely, when nobody could be resolved (not listed there).',
+    },
+    vacant_offices: {
+      type: 'array',
+      items: { type: 'string', enum: [...LEADER_ROLES] },
+      description:
+        'Offices that exist and stand empty, as the country`s article states. Absent when none does. This is what separates a vacant premiership from one person holding both offices.',
+    },
     head_of_government: {
       oneOf: [officeHolder, { type: 'null' }],
       description:
