@@ -1,4 +1,4 @@
-import { jointHolders, officeOf, type LeaderField } from '../extract/leaders'
+import { headsGovernment, jointHolders, officeOf, type LeaderField } from '../extract/leaders'
 import type { ExtractedLeaders } from '../extract/model'
 import type { GovernmentForm, LeaderRole } from '../types/enums'
 import type { OfficeHolder, QID } from '../types/polity'
@@ -157,6 +157,13 @@ export const reconcileLeaders = (
   const separate =
     !!claimed &&
     !nameless &&
+    // An office nobody else records needs a title that says what it is.
+    (!!offices.head_of_government ||
+      fields.some(
+        field =>
+          headsGovernment(field.title) &&
+          field.names.some(person => sameHuman(person.name, claimed))
+      )) &&
     // "Same person" cannot hold when one of the two offices is empty.
     (!named.same_person || vacant_offices.includes('head_of_state')) &&
     !(head_of_state && sameHuman(head_of_state.name, claimed))

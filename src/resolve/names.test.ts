@@ -78,3 +78,12 @@ describe('sameHuman: patronymics', () => {
     expect(sameHuman('Salman', 'Salman bin Abdulaziz Al Saud')).toBe(true)
   })
 })
+
+describe('sameHuman: brothers', () => {
+  it('needs the given names to agree, not the father\'s', () => {
+    // Oman's deputy prime minister was read as its sultan.
+    expect(sameHuman('Haitham bin Tarik Al Said', "Asa'ad bin Tariq")).toBe(false)
+    expect(sameHuman('Haitham bin Tarik Al Said', 'Haitham bin Tariq')).toBe(true)
+    expect(sameHuman('Mohamed bin Zayed Al Nahyan', 'Mohammed bin Zayed')).toBe(true)
+  })
+})

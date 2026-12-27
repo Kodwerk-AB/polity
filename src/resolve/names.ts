@@ -86,6 +86,11 @@ export const sameHuman = (a: string, b: string): boolean => {
       numeral: words.slice(1).find(word => ROMAN.test(word)),
       /** Whether it ends on a parent's name, as Mohammed bin Salman does. */
       patronymic: FILIAL.has(words.at(-2) ?? ''),
+      /** What they themselves are called, where the name goes on to say whose
+       *  child they are. */
+      given: words.some(word => FILIAL.has(word))
+        ? words.find(word => !HONORIFICS.has(word) && !PARTICLES.has(word))
+        : undefined,
       words: words.filter(
         (word, index) =>
           !PARTICLES.has(word) && !HONORIFICS.has(word) && !(index > 0 && ROMAN.test(word))
@@ -97,6 +102,9 @@ export const sameHuman = (a: string, b: string): boolean => {
   if (!left.words.length || !right.words.length) return false
   // Charles II is not Charles III.
   if (left.numeral && right.numeral && left.numeral !== right.numeral) return false
+
+  // Brothers share everything after "bin". Asa'ad bin Tariq is not the Sultan.
+  if (left.given && right.given && !sameWord(left.given, right.given)) return false
 
   // Word breaks are the least stable thing about a transliteration.
   if (left.words.join('') === right.words.join('')) return true

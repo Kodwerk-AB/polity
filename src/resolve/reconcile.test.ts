@@ -316,3 +316,49 @@ describe('reconcileLeaders: which Q-id', () => {
     expect(premier!.person.qid).toBe('Q2')
   })
 })
+
+describe('reconcileLeaders: an office is filled only from a title that is one', () => {
+  const fill = (title: string) =>
+    reconcileLeaders(
+      'presidential_republic',
+      { head_of_state: held('A President', 'Q1'), head_of_government: null },
+      read([field('President', 'A President'), field(title, 'Second Person')], {
+        head_of_state: 'A President',
+        head_of_government: 'Second Person',
+      })
+    ).head_of_government?.name
+
+  // The model reads each of these as a head of government. Their presidents
+  // head the government, or in San Marino the captains regent do.
+  it.each([
+    'Chief of the Cabinet of Ministers',
+    'Chief Minister',
+    'Deputy Chairman of the Cabinet of Ministers',
+    'Secretary of State for Foreign and Political Affairs',
+    'Deputy Prime Minister',
+  ])('not from "%s"', title => expect(fill(title)).toBeUndefined())
+
+  it.each(['Prime Minister', 'Crown Prince and Prime Minister', 'Head of government', 'Premier'])(
+    'from "%s"',
+    title => expect(fill(title)).toBe('Second Person')
+  )
+
+  it('does not call a deputy an equal', () => {
+    const { head_of_state } = reconcileLeaders(
+      'absolute_monarchy',
+      { head_of_state: held('Haitham bin Tarik', 'Q1'), head_of_government: null },
+      read(
+        [
+          field('Sultan', 'Haitham bin Tariq'),
+          {
+            title: 'Deputy Prime Minister',
+            names: [{ name: 'Haitham bin Tariq' }, { name: 'Shihab bin Tariq' }],
+            vacant: false,
+          },
+        ],
+        { head_of_state: 'Haitham bin Tariq', same_person: true }
+      )
+    )
+    expect(head_of_state!.co_holders).toBeUndefined()
+  })
+})

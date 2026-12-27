@@ -179,17 +179,35 @@ export const officeOf = (title: string): LeaderRole | undefined => {
   return undefined
 }
 
+const HEADS_GOVERNMENT =
+  /\b(?:prime minister|premier|chancellor|taoiseach|head of (?:the )?government)\b/i
+const SECOND = /\b(?:deputy|vice|assistant|former|representatives?)\b/i
+
+/**
+ * Whether a title is a head of government's, with anything else beside it.
+ *
+ * Asked before an office the structured record lacks is FILLED. The model reads
+ * a chief of cabinet, a chief minister or a foreign secretary as one, and in
+ * Argentina, Sierra Leone, Turkmenistan and San Marino none of them outranks
+ * the head of state who runs the government.
+ */
+export const headsGovernment = (title: string): boolean =>
+  HEADS_GOVERNMENT.test(title) && !SECOND.test(title)
+
 /**
  * Whoever holds an office equally with the person named for it.
  *
  * San Marino has two captains regent, Andorra two co-princes, Bosnia a
  * presidency of three. The infobox lists them on one line, and that is the
- * whole test: a deputy or a rival is written elsewhere or marked as one.
+ * whole test, once the lines that list deputies are left out: Oman's sultan
+ * is not one of its three deputy prime ministers.
  */
 export const jointHolders = (fields: LeaderField[], holder: string): LeaderField['names'] => {
   const shared = fields.find(
     field =>
-      field.names.length > 1 && field.names.some(person => sameHuman(person.name, holder))
+      field.names.length > 1 &&
+      !SECOND.test(field.title) &&
+      field.names.some(person => sameHuman(person.name, holder))
   )
   return shared?.names.filter(person => !sameHuman(person.name, holder)) ?? []
 }
