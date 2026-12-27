@@ -22,7 +22,10 @@ import { separateDetail, type Detail, type Group } from './rows'
 
 export interface ChamberSource {
   text: string
+  /** Of the source as it stands. Published: it says whether the page changed. */
   hash: string
+  /** Of the rows the model reads, which is what its answer is an answer to. */
+  textHash: string
   precise: boolean
   /** Parties set aside from `text` because the row above them has their seats. */
   details: Detail[]
@@ -47,7 +50,7 @@ export interface ChamberSource {
    * They sit OUTSIDE the composition field, so the field alone never carries
    * them — but they are what makes a stale composition detectable, and asking
    * for them costs nothing when the model is already reading the page.
-   * Deliberately not part of `hash`: a scheduled date moving is not a change of
+   * Deliberately not part of either hash: a scheduled date moving is not a change of
    * composition, and re-extracting every chamber when one does would defeat the
    * gate.
    */
@@ -209,6 +212,7 @@ export const chamberSource = async (
     return {
       text: elections ? `${rows}\n\n${elections}` : rows,
       hash: hashOf(source),
+      textHash: hashOf(rows),
       precise: true,
       details,
       groups,
@@ -258,6 +262,7 @@ export const chamberSource = async (
     return {
       text: box,
       hash: hashOf(box),
+      textHash: hashOf(box),
       precise: false,
       details: [],
       groups: [],

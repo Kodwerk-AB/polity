@@ -799,7 +799,7 @@ const buildCountry = async (
         precise = source.precise
         statedSeats = source.seats
         voting = source.voting
-        const extraction = await extractComposition(source.hash, source.text, {
+        const extraction = await extractComposition(source.textHash, source.text, {
           chamber: ref.name,
           country: countryName,
           ...(ref.seats_total ? { seats: ref.seats_total } : {}),

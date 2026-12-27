@@ -206,15 +206,15 @@ export const extractionCount = () => calls
 /**
  * Extract one chamber's composition.
  *
- * Cached on `sourceHash`: the same markup never costs a second call, which is
+ * Cached on `textHash`: the same markup never costs a second call, which is
  * what makes a full rebuild ~$0.24 and a weekly run effectively free.
  */
 export const extractComposition = async (
-  sourceHash: string,
+  textHash: string,
   markup: string,
   context: { chamber: string; country: string; seats?: number }
 ): Promise<Extraction | undefined> => {
-  const cacheKey = `extract:${MODEL}:${PROMPT_VERSION}:${sourceHash}`
+  const cacheKey = `extract:${MODEL}:${PROMPT_VERSION}:${textHash}`
   const cached = cacheRead<Extraction>(cacheKey)
   if (cached !== undefined) return cached
 
