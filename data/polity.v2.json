@@ -1,6 +1,6 @@
 {
  "schema_version": "2.0.0",
- "generated_at": "2026-12-27T01:14:59.473Z",
+ "generated_at": "2026-12-27T01:16:19.966Z",
  "countries": {
   "AD": {
    "iso": "AD",
@@ -14230,127 +14230,7 @@
        "name": "Parties with <10 seats each",
        "seats": 138,
        "share": 0.276,
-       "standing": "non_attached",
-       "members": [
-        {
-         "name": "Actions of the Allies of the Convention for the Republic and Democracy",
-         "seats": 9
-        },
-        {
-         "name": "Alliance of Progressive Congolese and Allies",
-         "seats": 9
-        },
-        {
-         "name": "Alliance for Democratic Alternation and Allies",
-         "seats": 8
-        },
-        {
-         "name": "Action for National Unity",
-         "seats": 8
-        },
-        {
-         "name": "Audible Actions for Good Governance",
-         "seats": 8
-        },
-        {
-         "name": "Actions of Convention Allies–Unified Lumumbist Party",
-         "seats": 9,
-         "qid": "Q3087061"
-        },
-        {
-         "name": "Alliance for Values",
-         "seats": 7
-        },
-        {
-         "name": "Alliance for the Triple and Allies",
-         "seats": 7
-        },
-        {
-         "name": "Allied Action for the Rise of the Congo",
-         "seats": 7
-        },
-        {
-         "name": "Alliance of Nationalists",
-         "seats": 7
-        },
-        {
-         "name": "Alliance for the Solidarity Movement for Change",
-         "seats": 6
-        },
-        {
-         "name": "Alliances of Unified and Allied Tshisekedists",
-         "seats": 6
-        },
-        {
-         "name": "Avançons-MS",
-         "seats": 5
-        },
-        {
-         "name": "Another Vision of Congo and Allies",
-         "seats": 5
-        },
-        {
-         "name": "Alliance and Action for the Rule of Law",
-         "seats": 4
-        },
-        {
-         "name": "Political and Social Forces Allied to the UDPS",
-         "seats": 4
-        },
-        {
-         "name": "Christian Alternative for Congo",
-         "seats": 4
-        },
-        {
-         "name": "Alliance 2025",
-         "seats": 3
-        },
-        {
-         "name": "Alternative Vital Kamerhe 2018",
-         "seats": 3
-        },
-        {
-         "name": "New Momentum",
-         "seats": 3
-        },
-        {
-         "name": "Dynamique Progressive Revolutionnaire",
-         "seats": 3
-        },
-        {
-         "name": "Alliance of Political Parties Allied to the Movement for the Liberation of the Congo",
-         "seats": 3
-        },
-        {
-         "name": "UDPS/KIBASSA–A",
-         "seats": 2,
-         "qid": "Q1629663"
-        },
-        {
-         "name": "Alliance for the Reform of the Republic",
-         "seats": 2
-        },
-        {
-         "name": "Action for the Federative Cause",
-         "seats": 2
-        },
-        {
-         "name": "Alliance for the Growth and Democracy of Congo",
-         "seats": 1
-        },
-        {
-         "name": "Alliance for Development Actions in Congo",
-         "seats": 1
-        },
-        {
-         "name": "Leadership and Governance for Development",
-         "seats": 1
-        },
-        {
-         "name": "Action by Allies Acquiring Democracy",
-         "seats": 1
-        }
-       ]
+       "standing": "non_attached"
       },
       {
        "party": null,
