@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { landslideOr, selectionOf, withoutAllianceHeaders } from './build'
+import { landslideOr, legislatureOf, selectionOf, withoutAllianceHeaders } from './build'
 import { personName, resolveStatement } from './net/wiki'
 import { executivePowerOf, trustedHolder } from './resolve/leaders'
 import { FREE_ELECTION_SCORE } from './resolve/democracy'
@@ -568,5 +568,34 @@ describe('executivePowerOf — an executive presidency', () => {
     expect(
       at('parliamentary_republic', ['federal parliamentary republic', 'Federal parliamentary republic'])
     ).toBe('head_of_government')
+  })
+})
+
+describe('legislatureOf', () => {
+  it('says nothing about a legislature that is sitting', () => {
+    expect(legislatureOf([{}], [{ last_election: '2024-07-04' }])).toBeUndefined()
+    // One house of two dissolved is a legislature still sitting.
+    expect(legislatureOf([{}, { dissolved: true }], [])).toBeUndefined()
+  })
+
+  it('dates a suspended one and names what replaced it', () => {
+    const replaced_by = { qid: 'Q113571710' as QID, label: "People's Legislative Assembly" }
+    expect(
+      legislatureOf(
+        [{ dissolved: true, ended: '2022-01-23', replaced_by }],
+        [{ last_election: '2020-11-22' }]
+      )
+    ).toEqual({ state: 'suspended', ended: '2022-01-23', replaced_by })
+  })
+
+  it('believes an election held since over a dissolution nobody has closed', () => {
+    // Myanmar, dissolved in the 2021 coup and elected again in December 2025.
+    expect(
+      legislatureOf([{ dissolved: true, ended: '2021-02-01' }], [{ last_election: '2025-12-28' }])
+    ).toBeUndefined()
+  })
+
+  it('separates not knowing from knowing there is none', () => {
+    expect(legislatureOf([], [])).toEqual({ state: 'unresolved' })
   })
 })

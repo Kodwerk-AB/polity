@@ -431,7 +431,18 @@ const polity = {
       type: 'array',
       items: chamber,
       description:
-        'One entry for unicameral, two for bicameral. The shape never changes, so a consumer writes one code path. Pick by role, never by index.',
+        'One entry for unicameral, two for bicameral. The shape never changes, so a consumer writes one code path. Pick by role, never by index. Empty only where `legislature.state` is `unresolved`.',
+    },
+    legislature: {
+      type: 'object',
+      required: ['state'],
+      description:
+        'Present only when no legislature is sitting. `suspended`: dissolved with nothing elected since, and `chambers` holds what the country had. `unresolved`: the source names no legislature and `chambers` is EMPTY, which does not mean the country has none.',
+      properties: {
+        state: { type: 'string', enum: ['suspended', 'unresolved'] },
+        ended: { type: 'string', description: 'YYYY, YYYY-MM or YYYY-MM-DD.' },
+        replaced_by: entity,
+      },
     },
     government,
     democracy: {

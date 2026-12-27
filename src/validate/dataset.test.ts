@@ -39,3 +39,24 @@ describe('validateDataset: offices', () => {
     ).toEqual([])
   })
 })
+
+describe('validateDataset: a country with no legislature', () => {
+  it('accepts one that says so', () => {
+    const issues = issuesOf(polity => {
+      polity.chambers = []
+      polity.legislature = { state: 'unresolved' }
+    })
+    expect(issues.filter(issue => issue.severity === 'error')).toEqual([])
+    expect(issues).toContainEqual({
+      iso: 'SE', severity: 'warning', message: 'no legislature resolved',
+    })
+  })
+
+  it('still refuses one that does not', () => {
+    expect(
+      issuesOf(polity => {
+        polity.chambers = []
+      })
+    ).toContainEqual({ iso: 'SE', severity: 'error', message: 'no chambers' })
+  })
+})

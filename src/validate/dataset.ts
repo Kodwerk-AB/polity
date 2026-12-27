@@ -67,7 +67,12 @@ const validateCountry = (
     note(iso, 'error', 'head of government duplicates head of state instead of being null')
   }
 
-  if (!polity.chambers.length) note(iso, 'error', 'no chambers')
+  // Leaders without a legislature are worth publishing, so long as the record
+  // says that is what it is.
+  if (!polity.chambers.length) {
+    if (polity.legislature?.state === 'unresolved') note(iso, 'warning', 'no legislature resolved')
+    else note(iso, 'error', 'no chambers')
+  }
 
   const roles = polity.chambers.map(chamber => chamber.role)
   if (roles.includes('unicameral') && roles.length > 1) {

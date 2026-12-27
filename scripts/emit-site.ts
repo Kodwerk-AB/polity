@@ -46,10 +46,13 @@ const index = {
     form: country.form,
     chambers: country.chambers.length,
     seats: country.chambers.reduce((total, chamber) => total + chamber.seats_total, 0),
+    ...(country.legislature ? { legislature: country.legislature.state } : {}),
     ...(country.democracy ? { democracy: country.democracy.score } : {}),
     // The weakest confidence of any chamber — what a consumer should trust the
     // country to no more than.
-    confidence: country.chambers.some(chamber => chamber.confidence === 'flagged')
+    confidence:
+      !country.chambers.length ||
+      country.chambers.some(chamber => chamber.confidence === 'flagged')
       ? 'flagged'
       : country.chambers.some(chamber => chamber.confidence === 'partial')
         ? 'partial'

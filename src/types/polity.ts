@@ -318,6 +318,21 @@ export interface Party {
 // Chambers
 // ---------------------------------------------------------------------------
 
+/** Why a country's chambers are not a sitting parliament. */
+export interface LegislatureStatus {
+  /**
+   * `suspended`: dissolved, and nothing elected since. `chambers` still holds
+   * what the country had, with whatever is known of its size.
+   * `unresolved`: the source names no legislature at all. `chambers` is EMPTY.
+   * This says what could not be found, never that the country has none.
+   */
+  state: 'suspended' | 'unresolved'
+  /** When it stopped sitting: a date, or only a year or month. */
+  ended?: string
+  /** The body the source says took its place, usually an appointed one. */
+  replaced_by?: Entity
+}
+
 /** One party's part of a bloc that is seated as a single row. */
 export interface SeatShare {
   /** As the source names it, which is often an abbreviation. */
@@ -569,6 +584,13 @@ export interface Polity {
   parties: Record<QID, Party>
   /** One entry for unicameral, two for bicameral. Never a different shape. */
   chambers: Chamber[]
+  /**
+   * Set when no legislature is sitting. Absent, meaning one is, nearly always.
+   *
+   * A junta that dissolves a parliament does not dissolve the country, and its
+   * leaders are what a reader looks it up for.
+   */
+  legislature?: LegislatureStatus
   government: Government
   /**
    * V-Dem's electoral democracy index for the country, 0–1.

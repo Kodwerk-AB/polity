@@ -38,6 +38,7 @@ import type {
 } from './types/enums'
 import type {
   Chamber,
+  LegislatureStatus,
   Entity,
   Government,
   ImageRef,
@@ -193,6 +194,29 @@ export const landslideOr = (
   democracy: DemocracyScore | undefined
 ): Contestation =>
   democracy && democracy.score >= FREE_ELECTION_SCORE ? 'competitive' : verdict
+
+/**
+ * What to say where no legislature is sitting.
+ *
+ * A body that has held an election since the day it was dissolved is sitting
+ * again, whatever the graph still says: Myanmar's two houses are marked
+ * dissolved in February 2021 and list the members elected in 2025.
+ */
+export const legislatureOf = (
+  refs: Pick<ChamberRef, 'dissolved' | 'ended' | 'replaced_by'>[],
+  chambers: Pick<Chamber, 'last_election'>[]
+): LegislatureStatus | undefined => {
+  if (!refs.length) return { state: 'unresolved' }
+  const ended = refs.map(ref => ref.ended ?? '').sort().at(-1)
+  const elected = chambers.map(chamber => chamber.last_election ?? '').sort().at(-1)
+  if (!refs.every(ref => ref.dissolved) || (ended && elected && elected > ended)) return undefined
+  const replacement = refs.find(ref => ref.replaced_by)?.replaced_by
+  return {
+    state: 'suspended',
+    ...(ended ? { ended } : {}),
+    ...(replacement ? { replaced_by: replacement } : {}),
+  }
+}
 
 const contestationOf = (
   form: Polity['form'],
@@ -737,9 +761,6 @@ const buildCountry = async (
   }
 
   const chamberRefs = await chambersOf(countryQid)
-  if (!chamberRefs.length) {
-    return { omission: { iso, reason: 'no legislature resolved' } }
-  }
 
   const parties: Record<string, Party> = {}
   const chambers: Chamber[] = []
@@ -1029,10 +1050,14 @@ const buildCountry = async (
   }
 
   // Government: the lower or only house is what forms one.
-  const primary =
+  // With no chamber at all there is nobody to govern from, which the leaders
+  // are not affected by.
+  const primary: Chamber | undefined =
     chambers.find(chamber => chamber.role === 'lower') ??
     chambers.find(chamber => chamber.role === 'unicameral') ??
-    chambers[0]!
+    chambers[0]
+  const bench = primary?.composition ?? []
+  const legislature = legislatureOf(chamberRefs, chambers)
   // A party belongs to ONE side. Sources split a bloc across rows — Sweden's
   // Democrats appear as 2 seats in government and 70 supporting it, which put
   // the same Q-id in `governing` AND `backing` and implied the party is both
@@ -1050,7 +1075,7 @@ const buildCountry = async (
   // total honest.
   const sideOf = new Map<QID, 'government' | 'backing'>()
   const largest = new Map<QID, number>()
-  for (const row of primary.composition) {
+  for (const row of bench) {
     if (!row.party || (row.standing !== 'government' && row.standing !== 'backing')) continue
     if (row.seats >= (largest.get(row.party) ?? -1)) {
       largest.set(row.party, row.seats)
@@ -1059,10 +1084,10 @@ const buildCountry = async (
   }
   const sideFor = (row: Seating) =>
     row.party ? (sideOf.get(row.party) ?? row.standing) : row.standing
-  const governingRows = primary.composition.filter(
+  const governingRows = bench.filter(
     row => (row.standing === 'government' || row.standing === 'backing') && sideFor(row) === 'government'
   )
-  const backingRows = primary.composition.filter(
+  const backingRows = bench.filter(
     row => (row.standing === 'government' || row.standing === 'backing') && sideFor(row) === 'backing'
   )
   const governmentSeats = governingRows.reduce((sum, row) => sum + row.seats, 0)
@@ -1073,7 +1098,7 @@ const buildCountry = async (
     backing: backingRows.map(row => row.party).filter((qid): qid is QID => !!qid),
     seats: governmentSeats,
     ...(backedSeats > governmentSeats ? { seats_with_backing: backedSeats } : {}),
-    minority: primary.seats_total > 0 && governmentSeats * 2 <= primary.seats_total,
+    minority: !!primary?.seats_total && governmentSeats * 2 <= primary.seats_total,
     // How firmly this government holds the state, as the source describes it.
     //
     // A NAMED rival authority is the strongest evidence there is — Sudan's
@@ -1098,6 +1123,7 @@ const buildCountry = async (
     // A leader whose name had to be taken from prose, or an office somebody
     // else claims, is a government we cannot describe confidently.
     confidence:
+      !primary ||
       !governingRows.length ||
       contested ||
       vacantOffices.length ||
@@ -1109,11 +1135,11 @@ const buildCountry = async (
     provenance: {
       // Derived from the primary chamber, so it inherits that chamber's source
       // — including the case where there was no article to read.
-      kind: primary.provenance.article ? 'wikipedia' : 'wikidata',
+      kind: primary?.provenance.article ? 'wikipedia' : 'wikidata',
       derivation: 'derived',
-      ...(primary.provenance.article
+      ...(primary?.provenance.article
         ? { article: primary.provenance.article }
-        : { qid: primary.entity.qid }),
+        : { qid: primary?.entity.qid ?? countryQid }),
       retrieved_at: retrieved,
     },
   }
@@ -1154,6 +1180,7 @@ const buildCountry = async (
       ...(vacantOffices.length ? { vacant_offices: vacantOffices } : {}),
       parties,
       chambers,
+      ...(legislature ? { legislature } : {}),
       government,
       sources: [
         { kind: 'wikidata', derivation: 'structured', qid: countryQid, retrieved_at: retrieved },
