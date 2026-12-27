@@ -97,14 +97,18 @@ describe('withoutAllianceHeaders', () => {
       bloc('Kenya Kwanza', 179),
       bloc('United Democratic Alliance', 143, 'Kenya Kwanza'),
       bloc('Amani National Congress', 7, 'Kenya Kwanza'),
+      bloc('its twelve others', 26, 'Kenya Kwanza'),
       bloc('Azimio la Umoja', 158),
       bloc('Orange Democratic Movement', 89, 'Azimio la Umoja'),
+      bloc('its eight others', 72, 'Azimio la Umoja'),
       bloc('Independents', 12),
     ])
     expect(kept.map(row => row.name)).toEqual([
       'United Democratic Alliance',
       'Amani National Congress',
+      'its twelve others',
       'Orange Democratic Movement',
+      'its eight others',
       'Independents',
     ])
   })
@@ -121,6 +125,33 @@ describe('withoutAllianceHeaders', () => {
       bloc('The Left', 64),
     ]
     expect(withoutAllianceHeaders(bundestag)).toEqual(bundestag)
+  })
+
+  it('keeps a party that smaller ones sit with', () => {
+    // Mauritania: two parties sit in El Insaf's bloc, and dropping its row as
+    // their header lost 110 of 176 seats.
+    const mauritania = [bloc('El Insaf', 107), bloc('UDP', 10, 'El Insaf'), bloc('Justice', 6, 'El Insaf')]
+    expect(withoutAllianceHeaders(mauritania)).toEqual(mauritania)
+  })
+
+  it('keeps the seats an alliance holds outside its parties', () => {
+    // Malaysia lists GRS (7) and under it "Direct member (4)", which is GRS too.
+    const sabah = [
+      bloc('Gabungan Rakyat Sabah', 4),
+      bloc('UPKO', 2, 'Gabungan Rakyat Sabah'),
+      bloc('PBS', 1, 'Gabungan Rakyat Sabah'),
+    ]
+    expect(withoutAllianceHeaders(sabah)).toEqual(sabah)
+  })
+
+  it('drops an alliance header on each side of the house', () => {
+    const { length } = withoutAllianceHeaders([
+      bloc('BN', 2),
+      bloc('UMNO', 2, 'BN'),
+      { ...bloc('BN', 28), standing: 'opposition' as const },
+      { ...bloc('UMNO', 28, 'BN'), standing: 'opposition' as const },
+    ])
+    expect(length).toBe(2)
   })
 
   it('leaves a chamber with no nesting untouched', () => {

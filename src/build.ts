@@ -475,6 +475,13 @@ const LOOKS_RESIDUAL =
  * The MEMBERS are kept and the header dropped, because "which parties sit in
  * this parliament" is the question the data answers; the alliance survives on
  * each member's own `alliance` field.
+ *
+ * The link alone is not enough either. Mauritania's El Insaf holds 107 seats
+ * and two small parties sit in its bloc, so both name it as their alliance, and
+ * dropping it as their header lost 110 of 176 seats. So the row also has to
+ * COUNT them: a header repeats its members' seats, within a tenth because group
+ * totals are kept by hand (Kenya's 179 over parties that sum to 176). Where the
+ * two disagree the row stays. An overcount is reported; a lost party is not.
  */
 export const withoutAllianceHeaders = <Bloc extends ExtractedBloc>(blocs: Bloc[]): Bloc[] => {
   const parents = new Set(
@@ -484,8 +491,13 @@ export const withoutAllianceHeaders = <Bloc extends ExtractedBloc>(blocs: Bloc[]
   return blocs.filter(bloc => {
     // A row is a header only if some OTHER row names it as their alliance and
     // it does not itself sit inside one.
-    const isHeader = parents.has(bloc.name.trim()) && !bloc.alliance
-    return !isHeader
+    const name = bloc.name.trim()
+    if (!parents.has(name) || bloc.alliance) return true
+    // An alliance can sit on both sides, with a header on each.
+    const members = blocs.filter(other => other.alliance?.trim() === name)
+    const repeats = (rows: Bloc[]) =>
+      Math.abs(rows.reduce((sum, row) => sum + row.seats, 0) - bloc.seats) <= bloc.seats / 10
+    return !repeats(members) && !repeats(members.filter(row => row.standing === bloc.standing))
   })
 }
 

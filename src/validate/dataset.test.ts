@@ -117,6 +117,16 @@ describe('validateDataset: what used to be hidden', () => {
     ])
   })
 
+  it('reports a flagged chamber that lists far fewer seats than it has', () => {
+    const [first] = warnings(polity => {
+      const chamber = polity.chambers[0]!
+      chamber.confidence = 'flagged'
+      chamber.seats_total = 349
+      chamber.composition = [{ ...chamber.composition[0]!, seats: 100 }]
+    })
+    expect(first).toMatchObject({ severity: 'warning', message: 'lists 100 of 349 seats' })
+  })
+
   it('reports a leader whose own description says they left', () => {
     expect(
       warnings(polity => {

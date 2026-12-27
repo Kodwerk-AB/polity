@@ -162,6 +162,9 @@ const validateCountry = (
       // were the same check 24 overfull chambers shipped as "0 errors".
       if (seated > chamber.seats_total) {
         note(iso, 'warning', `seats ${seated} members in a chamber of ${chamber.seats_total}`, where)
+      } else if (drift > 0.02) {
+        // Rows that went missing look exactly like seats nobody holds.
+        note(iso, 'warning', `lists ${seated} of ${chamber.seats_total} seats`, where)
       }
     }
 
