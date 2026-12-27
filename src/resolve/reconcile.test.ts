@@ -301,3 +301,18 @@ describe('executivePowerOf: a vacant office', () => {
     expect(at(['head_of_state', 'head_of_government'], false)).toBe('head_of_state')
   })
 })
+
+describe('reconcileLeaders: which Q-id', () => {
+  it('prefers the person written exactly so over one who merely resembles them', () => {
+    const { head_of_government: premier } = reconcileLeaders(
+      'presidential_republic',
+      { head_of_state: held('Daniel Ortega', 'Q1'), head_of_government: null },
+      read(
+        [field('President', 'Ortega'), field('Prime Minister', 'Maria Ortega')],
+        { head_of_state: 'Daniel Ortega', head_of_government: 'Maria Ortega' },
+        { Ortega: 'Q1', 'Maria Ortega': 'Q2' }
+      )
+    )
+    expect(premier!.person.qid).toBe('Q2')
+  })
+})

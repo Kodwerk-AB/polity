@@ -23,6 +23,9 @@ const HONORIFICS = new Set([
   'emperor', 'general', 'dr', 'sir', 'dame',
 ])
 
+/** "Son of": the name after one is a parent's, not the person's own. */
+const FILIAL = new Set(['bin', 'ibn', 'bint', 'binti'])
+
 const ROMAN = /^(?=[ivx])x{0,3}(?:ix|iv|v?i{0,3})$/
 
 /** Unaccented lowercase words. An apostrophe or okina joins; a hyphen splits. */
@@ -81,6 +84,8 @@ export const sameHuman = (a: string, b: string): boolean => {
     return {
       // A lone "V" or "X" may be an initial, but only regnal names compare them.
       numeral: words.slice(1).find(word => ROMAN.test(word)),
+      /** Whether it ends on a parent's name, as Mohammed bin Salman does. */
+      patronymic: FILIAL.has(words.at(-2) ?? ''),
       words: words.filter(
         (word, index) =>
           !PARTICLES.has(word) && !HONORIFICS.has(word) && !(index > 0 && ROMAN.test(word))
@@ -110,10 +115,11 @@ export const sameHuman = (a: string, b: string): boolean => {
     const [only] = short
     // With a number it is a regnal name, so it can only be the given one:
     // Frederik X is not Mette Frederiksen.
-    const regnal = !!(left.words === short ? left : right).numeral
+    const [alone, full] = left.words === short ? [left, right] : [right, left]
+    const givenOnly = !!alone.numeral || full.patronymic
     return (
       only!.length >= 5 &&
-      (sameWord(only!, long[0]!) || (!regnal && sameWord(only!, long.at(-1)!)))
+      (sameWord(only!, long[0]!) || (!givenOnly && sameWord(only!, long.at(-1)!)))
     )
   }
   const free = [...long]

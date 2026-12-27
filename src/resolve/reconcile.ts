@@ -3,7 +3,7 @@ import type { ExtractedLeaders } from '../extract/model'
 import type { GovernmentForm, LeaderRole } from '../types/enums'
 import type { OfficeHolder, QID } from '../types/polity'
 import { representationOf } from './leaders'
-import { sameHuman } from './names'
+import { nameWords, sameHuman } from './names'
 
 /**
  * Settle who holds each office, from the structured record and the article.
@@ -56,9 +56,13 @@ const cleanName = (claimed: string | undefined): string | undefined => {
 }
 
 const qidOf = (name: string, { fields, people }: ArticleReading): QID | undefined => {
-  const mention = fields
-    .flatMap(field => field.names)
-    .find(person => person.article && sameHuman(person.name, name))
+  const linked = fields.flatMap(field => field.names).filter(person => person.article)
+  // Exactly as written first: a resemblance to somebody listed earlier must not
+  // outrank the person's own link.
+  const wanted = nameWords(name).join(' ')
+  const mention =
+    linked.find(person => nameWords(person.name).join(' ') === wanted) ??
+    linked.find(person => sameHuman(person.name, name))
   return mention?.article ? people.get(mention.article) : undefined
 }
 

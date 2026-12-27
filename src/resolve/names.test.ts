@@ -63,3 +63,18 @@ describe('sameHuman', () => {
     expect(sameHuman('de la', 'de la')).toBe(false)
   })
 })
+
+describe('sameHuman: patronymics', () => {
+  // "bin Salman" says whose son he is. Saudi Arabia links its king as "Salman",
+  // and the crown prince was published with the king's Q-id.
+  it.each([
+    ['Salman', 'Mohammed bin Salman'],
+    ['Hamad', 'Salman ibn Hamad'],
+  ])('%s is not %s', (a, b) => {
+    expect(sameHuman(a, b)).toBe(false)
+    expect(sameHuman(b, a)).toBe(false)
+  })
+  it('still reads a given name alone as the person', () => {
+    expect(sameHuman('Salman', 'Salman bin Abdulaziz Al Saud')).toBe(true)
+  })
+})
