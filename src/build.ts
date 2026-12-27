@@ -12,7 +12,10 @@ import { chambersOf, type ChamberRef } from './resolve/chambers'
 import { executivePowerOf, formFromProse, governmentForm, leadersOf } from './resolve/leaders'
 import { democracyScore, FREE_ELECTION_SCORE, type DemocracyScore } from './resolve/democracy'
 import { familiesOf } from './resolve/ideology'
+import { sameHuman } from './resolve/names'
+import { reconcileLeaders } from './resolve/reconcile'
 import { electionSince } from './extract/elections'
+import { attachDetail, onStatedSides, type DetailedBloc, type SeatRow } from './extract/rows'
 import { chamberSource } from './extract/source'
 import { governmentTypeLine, leaderLines } from './extract/leaders'
 import {
@@ -28,14 +31,15 @@ import type {
   ChamberRole,
   Confidence,
   Contestation,
+  LeaderRole,
   Recognition,
   SelectionMethod,
   SpectrumBand,
 } from './types/enums'
 import type {
   Chamber,
+  LegislatureStatus,
   Entity,
-  OfficeHolder,
   Government,
   ImageRef,
   Party,
@@ -190,6 +194,29 @@ export const landslideOr = (
   democracy: DemocracyScore | undefined
 ): Contestation =>
   democracy && democracy.score >= FREE_ELECTION_SCORE ? 'competitive' : verdict
+
+/**
+ * What to say where no legislature is sitting.
+ *
+ * A body that has held an election since the day it was dissolved is sitting
+ * again, whatever the graph still says: Myanmar's two houses are marked
+ * dissolved in February 2021 and list the members elected in 2025.
+ */
+export const legislatureOf = (
+  refs: Pick<ChamberRef, 'dissolved' | 'ended' | 'replaced_by'>[],
+  chambers: Pick<Chamber, 'last_election'>[]
+): LegislatureStatus | undefined => {
+  if (!refs.length) return { state: 'unresolved' }
+  const ended = refs.map(ref => ref.ended ?? '').sort().at(-1)
+  const elected = chambers.map(chamber => chamber.last_election ?? '').sort().at(-1)
+  if (!refs.every(ref => ref.dissolved) || (ended && elected && elected > ended)) return undefined
+  const replacement = refs.find(ref => ref.replaced_by)?.replaced_by
+  return {
+    state: 'suspended',
+    ...(ended ? { ended } : {}),
+    ...(replacement ? { replaced_by: replacement } : {}),
+  }
+}
 
 const contestationOf = (
   form: Polity['form'],
@@ -448,8 +475,15 @@ const LOOKS_RESIDUAL =
  * The MEMBERS are kept and the header dropped, because "which parties sit in
  * this parliament" is the question the data answers; the alliance survives on
  * each member's own `alliance` field.
+ *
+ * The link alone is not enough either. Mauritania's El Insaf holds 107 seats
+ * and two small parties sit in its bloc, so both name it as their alliance, and
+ * dropping it as their header lost 110 of 176 seats. So the row also has to
+ * COUNT them: a header repeats its members' seats, within a tenth because group
+ * totals are kept by hand (Kenya's 179 over parties that sum to 176). Where the
+ * two disagree the row stays. An overcount is reported; a lost party is not.
  */
-export const withoutAllianceHeaders = (blocs: ExtractedBloc[]): ExtractedBloc[] => {
+export const withoutAllianceHeaders = <Bloc extends ExtractedBloc>(blocs: Bloc[]): Bloc[] => {
   const parents = new Set(
     blocs.map(bloc => bloc.alliance?.trim()).filter((name): name is string => !!name)
   )
@@ -457,8 +491,13 @@ export const withoutAllianceHeaders = (blocs: ExtractedBloc[]): ExtractedBloc[] 
   return blocs.filter(bloc => {
     // A row is a header only if some OTHER row names it as their alliance and
     // it does not itself sit inside one.
-    const isHeader = parents.has(bloc.name.trim()) && !bloc.alliance
-    return !isHeader
+    const name = bloc.name.trim()
+    if (!parents.has(name) || bloc.alliance) return true
+    // An alliance can sit on both sides, with a header on each.
+    const members = blocs.filter(other => other.alliance?.trim() === name)
+    const repeats = (rows: Bloc[]) =>
+      Math.abs(rows.reduce((sum, row) => sum + row.seats, 0) - bloc.seats) <= bloc.seats / 10
+    return !repeats(members) && !repeats(members.filter(row => row.standing === bloc.standing))
   })
 }
 
@@ -476,6 +515,13 @@ const asStanding = (value: string): Seating['standing'] =>
 
 const isResidual = (bloc: { name: string; kind?: string }): boolean =>
   bloc.kind ? bloc.kind === 'residual' || bloc.kind === 'independents' : LOOKS_RESIDUAL.test(bloc.name.trim())
+
+/** The article of a party named inside a bloc. "Independent politician" is an
+ *  article too, and it is about the idea rather than about any organisation. */
+const partyArticle = ({ name, article }: SeatRow): string | undefined =>
+  article && !isResidual({ name }) && !/^independent\b.*\bpolitician|^independent \(/i.test(article)
+    ? article
+    : undefined
 
 const kindOf = (
   name: string,
@@ -596,95 +642,16 @@ interface BuildResult {
   omission?: { iso: string; reason: string }
 }
 
-/** Wikitext leftovers that mean the field held no readable name. */
-/**
- * Text that is a description of an officeholder rather than one.
+/** The articles among these that are about a person, with their Q-ids.
  *
- * The model is told not to return these, and this is the second line: Canada's
- * infobox holds `{{Current Canadian monarch}}`, and a stripped template reads
- * as the perfectly plausible "Current Canadian monarch". A title standing in
- * for a person is worse than an absent leader, because nothing downstream can
- * tell it is wrong.
- */
-const NOT_A_NAME =
-  /^\s*$|\{\{|^<|^(current|the |incumbent|reigning|prime minister|president|monarch|king|queen|chancellor|premier|governor|vacant|tbd|none|unknown)\b|\b(monarch|of the united|of canada|unknown)\b/i
-
-/**
- * Fold a name for comparison: diacritics out, letters only.
- *
- * Transliterations differ by insertions as often as substitutions —
- * Toqaev/Tokayev, Déby/Deby — so names are compared on their letters with a
- * small edit budget rather than exactly.
- */
-const foldName = (value: string) =>
-  value
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/[^a-z ]/g, ' ')
-    .split(/\s+/)
-    .filter(Boolean)
-
-const nearlyEqual = (a: string, b: string): boolean => {
-  if (a === b || a.includes(b) || b.includes(a)) return true
-  if (Math.abs(a.length - b.length) > 3) return false
-  let previous = Array.from({ length: b.length + 1 }, (_, index) => index)
-  for (let i = 1; i <= a.length; i++) {
-    const row = [i]
-    for (let j = 1; j <= b.length; j++) {
-      row[j] = Math.min(
-        previous[j]! + 1,
-        row[j - 1]! + 1,
-        previous[j - 1]! + (a[i - 1] === b[j - 1] ? 0 : 1)
-      )
-    }
-    previous = row
-  }
-  return previous[b.length]! <= Math.max(2, Math.floor(Math.min(a.length, b.length) / 4))
-}
-
-const sameHuman = (a: string, b: string): boolean => {
-  const left = foldName(a)
-  const right = foldName(b)
-  if (!left.length || !right.length) return false
-  return left.some(word => right.some(other => nearlyEqual(word, other)))
-}
-
-/**
- * Put the article's name into the record.
- *
- * Same person: nothing to do — the structured entry already describes them.
- * Different person: the name replaces the entry, and every structured field
- * describing the PREVIOUS holder goes with it. Keeping a start date, portrait
- * or party from the person who left would attach one person's biography to
- * another's name, which is worse than having none.
- */
-const applyNamedLeader = (
-  held: OfficeHolder | null,
-  claimed: string | undefined,
-  source: { article: string; revid: number },
-  retrieved: string
-): void => {
-  if (!held || !claimed || NOT_A_NAME.test(claimed.trim())) return
-  const name = claimed.replace(/\s*\(.*?\)\s*/g, ' ').replace(/\s+/g, ' ').trim()
-  if (!name || sameHuman(held.name, name)) return
-
-  held.name = name
-  held.superseded = true
-  delete held.since
-  delete held.born_year
-  delete held.portrait
-  delete held.office
-  held.party = null
-  held.person = { qid: held.person.qid }
-  held.provenance = {
-    kind: 'wikipedia',
-    derivation: 'extracted',
-    article: source.article,
-    revid: source.revid,
-    retrieved_at: retrieved,
-    model: 'claude-haiku-4-5',
-  }
+ *  An officeholder's link can redirect to a list or an office, and an
+ *  identifier for "List of prime ministers of Chad" is worse than none. */
+const peopleAmong = async (titles: string[]): Promise<Map<string, QID>> => {
+  const found = await resolveArticles(titles)
+  const entities = await getEntities([...found.values()], 'claims')
+  return new Map(
+    [...found].filter(([, qid]) => openClaimIds(entities[qid], 'P31').includes('Q5'))
+  )
 }
 
 const buildCountry = async (
@@ -698,6 +665,7 @@ const buildCountry = async (
   let contested = false
   let vacantContested = false
   let rivalAuthorities: string[] = []
+  let vacantOffices: LeaderRole[] = []
   const countryEntity = (await getEntities([countryQid], 'claims|labels'))[countryQid]
   // "Ethiopian", "Guinean", "Swedish" — what an election article is named for.
   const demonym = ((countryEntity?.claims?.P1549 ?? [])
@@ -761,36 +729,29 @@ const buildCountry = async (
   if (lines) {
     const named = await extractLeaders(hashOf(lines.text), lines.text, countryName)
     if (named) {
-      applyNamedLeader(leaders.head_of_state, named.head_of_state, lines, retrieved)
-      if (!named.same_person) {
-        applyNamedLeader(leaders.head_of_government, named.head_of_government, lines, retrieved)
-      }
-      // The article lists every office a country has. Where it names NO head of
-      // government, the country does not have one — and a stale Wikidata
-      // statement is all that was keeping it. Ghana's article names a president,
-      // a vice-president, a speaker and a chief justice, and no prime minister,
-      // because the office does not exist; the record was carrying Nana
-      // Akufo-Addo, a president two years out of office, in the slot.
-      // The article lists every office a country has, so it settles whether a
-      // separate head of government exists at all. Ghana's names a president, a
-      // vice-president, a speaker and a chief justice and no prime minister —
-      // because the office does not exist — while Wikidata's stale P6 was still
-      // filling the slot with a president two years out of office.
-      //
-      // Both shapes mean the same thing: one person holds both offices.
-      // An office the article LISTS but cannot name readably is not an office
-      // the country lacks. Antigua writes its prime minister as a template, and
-      // reading that as "no head of government" dropped Gaston Browne — whom
-      // Wikidata holds correctly — and left the monarch as the executive.
-      const unreadable = new Set(named.unreadable ?? [])
-      if (
-        leaders.head_of_government &&
-        !unreadable.has('head_of_government') &&
-        (named.same_person || !named.head_of_government)
-      ) {
-        leaders.head_of_government = null
-      }
-      for (const claim of named.claimants ?? []) {
+      const settled = reconcileLeaders(form, leaders, {
+        fields: lines.fields,
+        named,
+        people: await peopleAmong(
+          lines.fields.flatMap(field =>
+            field.names.map(person => person.article).filter((title): title is string => !!title)
+          )
+        ),
+        article: lines.article,
+        revid: lines.revid,
+        retrieved,
+      })
+      leaders.head_of_state = settled.head_of_state
+      leaders.head_of_government = settled.head_of_government
+      vacantOffices = settled.vacant_offices
+
+      // An equal is not a rival. Nicaragua's co-president was reported as a
+      // claimant, which made the country read as having rival governments.
+      const equals = leaders.head_of_state?.co_holders ?? []
+      const claimants = (named.claimants ?? []).filter(
+        claim => !equals.some(person => sameHuman(person.name, claim.name))
+      )
+      for (const claim of claimants) {
         const target =
           claim.office === 'head_of_state' ? leaders.head_of_state : leaders.head_of_government
         if (!target || !claim.name) continue
@@ -803,7 +764,7 @@ const buildCountry = async (
       if (named.vacant_contested) vacantContested = true
       rivalAuthorities = [
         ...new Set(
-          (named.claimants ?? [])
+          claimants
             .map(claim => claim.authority)
             .filter((authority): authority is string => !!authority)
         ),
@@ -811,20 +772,13 @@ const buildCountry = async (
     }
   }
 
-  if (!leaders.head_of_state) {
-    return { omission: { iso, reason: 'no head of state resolved' } }
-  }
-
   const chamberRefs = await chambersOf(countryQid)
-  if (!chamberRefs.length) {
-    return { omission: { iso, reason: 'no legislature resolved' } }
-  }
 
   const parties: Record<string, Party> = {}
   const chambers: Chamber[] = []
 
   for (const ref of chamberRefs) {
-    let blocs: ExtractedBloc[] = []
+    let blocs: DetailedBloc[] = []
     let sourceHash = ''
     let article: string | undefined
     let revid: number | undefined
@@ -845,13 +799,18 @@ const buildCountry = async (
         precise = source.precise
         statedSeats = source.seats
         voting = source.voting
-        const extraction = await extractComposition(source.hash, source.text, {
+        const extraction = await extractComposition(source.textHash, source.text, {
           chamber: ref.name,
           country: countryName,
           ...(ref.seats_total ? { seats: ref.seats_total } : {}),
         })
         if (extraction?.legible) {
-          blocs = extraction.blocs
+          blocs = attachDetail(extraction.blocs, source)
+          // Only where the rows were isolated: a whole infobox read as one
+          // text can state its sides in any field.
+          if (source.precise) {
+            blocs = onStatedSides(blocs, source.text, /^(?:one|dominant)_party_state$/.test(form))
+          }
           description = extraction.description
         }
         // Dates are worth keeping even from an illegible composition: a
@@ -882,6 +841,9 @@ const buildCountry = async (
     const byName = blocs.filter(bloc => !isResidual(bloc)).map(bloc => bloc.name)
     const byTitle = await resolveArticles([...linked, ...byName])
     const partyQids = [...new Set([...byTitle.values()])]
+    const memberTitles = await resolveArticles(
+      blocs.flatMap(bloc => bloc.members ?? []).flatMap(member => partyArticle(member) ?? [])
+    )
     const partyEntities = partyQids.length
       ? await getEntities(partyQids, 'claims|labels')
       : {}
@@ -998,6 +960,14 @@ const buildCountry = async (
         share: shareBase > 0 ? Number((bloc.seats / shareBase).toFixed(4)) : 0,
         standing: asStanding(bloc.standing),
         ...(bloc.alliance ? { alliance: bloc.alliance } : {}),
+        ...(bloc.members
+          ? {
+              members: bloc.members.map(member => {
+                const qid = memberTitles.get(partyArticle(member) ?? '')
+                return { name: member.name, seats: member.seats, ...(qid ? { qid } : {}) }
+              }),
+            }
+          : {}),
       })
     }
 
@@ -1097,10 +1067,14 @@ const buildCountry = async (
   }
 
   // Government: the lower or only house is what forms one.
-  const primary =
+  // With no chamber at all there is nobody to govern from, which the leaders
+  // are not affected by.
+  const primary: Chamber | undefined =
     chambers.find(chamber => chamber.role === 'lower') ??
     chambers.find(chamber => chamber.role === 'unicameral') ??
-    chambers[0]!
+    chambers[0]
+  const bench = primary?.composition ?? []
+  const legislature = legislatureOf(chamberRefs, chambers)
   // A party belongs to ONE side. Sources split a bloc across rows — Sweden's
   // Democrats appear as 2 seats in government and 70 supporting it, which put
   // the same Q-id in `governing` AND `backing` and implied the party is both
@@ -1118,7 +1092,7 @@ const buildCountry = async (
   // total honest.
   const sideOf = new Map<QID, 'government' | 'backing'>()
   const largest = new Map<QID, number>()
-  for (const row of primary.composition) {
+  for (const row of bench) {
     if (!row.party || (row.standing !== 'government' && row.standing !== 'backing')) continue
     if (row.seats >= (largest.get(row.party) ?? -1)) {
       largest.set(row.party, row.seats)
@@ -1127,10 +1101,10 @@ const buildCountry = async (
   }
   const sideFor = (row: Seating) =>
     row.party ? (sideOf.get(row.party) ?? row.standing) : row.standing
-  const governingRows = primary.composition.filter(
+  const governingRows = bench.filter(
     row => (row.standing === 'government' || row.standing === 'backing') && sideFor(row) === 'government'
   )
-  const backingRows = primary.composition.filter(
+  const backingRows = bench.filter(
     row => (row.standing === 'government' || row.standing === 'backing') && sideFor(row) === 'backing'
   )
   const governmentSeats = governingRows.reduce((sum, row) => sum + row.seats, 0)
@@ -1141,7 +1115,7 @@ const buildCountry = async (
     backing: backingRows.map(row => row.party).filter((qid): qid is QID => !!qid),
     seats: governmentSeats,
     ...(backedSeats > governmentSeats ? { seats_with_backing: backedSeats } : {}),
-    minority: primary.seats_total > 0 && governmentSeats * 2 <= primary.seats_total,
+    minority: !!primary?.seats_total && governmentSeats * 2 <= primary.seats_total,
     // How firmly this government holds the state, as the source describes it.
     //
     // A NAMED rival authority is the strongest evidence there is — Sudan's
@@ -1166,20 +1140,23 @@ const buildCountry = async (
     // A leader whose name had to be taken from prose, or an office somebody
     // else claims, is a government we cannot describe confidently.
     confidence:
+      !primary ||
       !governingRows.length ||
       contested ||
-      leaders.head_of_state?.superseded ||
-      leaders.head_of_government?.superseded
+      vacantOffices.length ||
+      [leaders.head_of_state, leaders.head_of_government].some(
+        holder => holder?.superseded || holder?.provenance.derivation === 'extracted'
+      )
         ? 'flagged'
         : primary.confidence,
     provenance: {
       // Derived from the primary chamber, so it inherits that chamber's source
       // — including the case where there was no article to read.
-      kind: primary.provenance.article ? 'wikipedia' : 'wikidata',
+      kind: primary?.provenance.article ? 'wikipedia' : 'wikidata',
       derivation: 'derived',
-      ...(primary.provenance.article
+      ...(primary?.provenance.article
         ? { article: primary.provenance.article }
-        : { qid: primary.entity.qid }),
+        : { qid: primary?.entity.qid ?? countryQid }),
       retrieved_at: retrieved,
     },
   }
@@ -1188,7 +1165,8 @@ const buildCountry = async (
     form,
     prose ? [...form_raw, prose] : form_raw,
     !!leaders.head_of_government,
-    iso
+    iso,
+    vacantOffices
   )
 
   // A collective executive has no single head of government, by definition.
@@ -1216,8 +1194,10 @@ const buildCountry = async (
       ...(democracy ? { democracy: { ...democracy, source: 'vdem' as const } } : {}),
       head_of_state: leaders.head_of_state,
       head_of_government: headOfGovernment,
+      ...(vacantOffices.length ? { vacant_offices: vacantOffices } : {}),
       parties,
       chambers,
+      ...(legislature ? { legislature } : {}),
       government,
       sources: [
         { kind: 'wikidata', derivation: 'structured', qid: countryQid, retrieved_at: retrieved },
@@ -1289,7 +1269,7 @@ export const build = async (only?: string[]): Promise<PolityDataset> => {
   }
 
   return {
-    schema_version: '1.0.0',
+    schema_version: '2.0.0',
     generated_at: new Date().toISOString(),
     countries,
     omissions,

@@ -18,7 +18,10 @@ import { IDEOLOGY_FAMILIES, type IdeologyFamily, type Standing } from '../types/
 const MODEL = 'claude-haiku-4-5-20251001'
 /** Bumped whenever SYSTEM changes, so a prompt fix invalidates old answers
  *  rather than serving a cached reading of a rule that no longer applies. */
-const PROMPT_VERSION = 'v19'
+const PROMPT_VERSION = 'v20'
+/** Its own version for the same reason as the leader prompt's: what family an
+ *  ideology belongs to does not change when the composition rules do. */
+const FAMILY_PROMPT_VERSION = 'v19'
 /**
  * The LEADER prompt's own version.
  *
@@ -27,7 +30,7 @@ const PROMPT_VERSION = 'v19'
  * invalidating all ~450 composition extractions along with it, which is both
  * slow and a reason not to fix small things.
  */
-const LEADER_PROMPT_VERSION = 'v21'
+const LEADER_PROMPT_VERSION = 'v22'
 const API = 'https://api.anthropic.com/v1/messages'
 
 export interface ExtractedBloc {
@@ -108,14 +111,17 @@ Rules:
   and compare with the declared size you were given.
   * Sum much LARGER: you have counted a nesting twice. Brazil lists a coalition
     ("Brazil of Hope", 81) and then the parties inside it (PT 64, PCdoB 11,
-    PV 6). Report the coalition OR its members, never both. An {{efn|...}}
-    footnote often restates a party that is already listed — those restatements
-    are notes, not extra blocs, and must not be counted.
+    PV 6). Report the coalition OR its members, never both.
   * Sum much SMALLER: you have missed rows. Read to the very end of the markup;
     the opposition is usually listed after the government and is easy to stop
     short of.
+  The size is there to make you re-read, never to be met: if the rows really do
+  sum to something else, report the rows. Never drop, merge or change one.
   Getting within a few seats of the declared size is the strongest signal that
   you read the structure correctly.
+- A bullet with a name and NO count, with deeper bullets beneath it, is the
+  group those rows belong to. Report the rows, each with that group's name as
+  its alliance, and not the group. Footnotes have already been removed.
 - A cabinet name in a header ("Government (Støre Cabinet)") is not a party.
 - name: the party's display name, without the seat count.
 - kind: what the row is.
@@ -200,15 +206,15 @@ export const extractionCount = () => calls
 /**
  * Extract one chamber's composition.
  *
- * Cached on `sourceHash`: the same markup never costs a second call, which is
+ * Cached on `textHash`: the same markup never costs a second call, which is
  * what makes a full rebuild ~$0.24 and a weekly run effectively free.
  */
 export const extractComposition = async (
-  sourceHash: string,
+  textHash: string,
   markup: string,
   context: { chamber: string; country: string; seats?: number }
 ): Promise<Extraction | undefined> => {
-  const cacheKey = `extract:${MODEL}:${PROMPT_VERSION}:${sourceHash}`
+  const cacheKey = `extract:${MODEL}:${PROMPT_VERSION}:${textHash}`
   const cached = cacheRead<Extraction>(cacheKey)
   if (cached !== undefined) return cached
 
@@ -360,6 +366,10 @@ Rules:
   holds the office — they died, resigned, were deposed or removed — the acting
   holder is not a representative at all, they are the officeholder, and the
   rule above applies instead.
+- A JOINT office lists its holders on one line: San Marino's two captains
+  regent, Andorra's co-princes, Nicaragua's co-presidents. Report the FIRST one
+  listed as head_of_state. The others are equals: never report them as
+  claimants, and never as head_of_government.
 - If the same person holds both, report that name for BOTH and same_person true.
 - If the country has no separate head of government (a presidential system),
   report head_of_government as the head of state and same_person true.
@@ -372,7 +382,11 @@ Rules:
 - The fields carry editorial debris: stray quote= parameters, footnote markers,
   parenthetical notes like (interim) or (acting). Report the NAME only, without
   the note — but set disputed true when the text says the office is contested,
-  disputed, vacant, or claimed by more than one person.
+  disputed, or claimed by more than one person.
+- VACANT is not a dispute. Where a name reads "Vacant", omit that office and
+  leave disputed alone. Never move somebody up to fill it: Haiti lists a vacant
+  presidency above its prime minister, so report head_of_government only,
+  with same_person false.
 - A title with no name beside it means nobody is recorded. Omit that office
   rather than borrowing a name from another line.
 - Report a PERSON'S NAME, never a description of one. Canada's field holds
@@ -564,7 +578,7 @@ export const classifyIdeologies = async (
   const known: Record<string, IdeologyFamily> = {}
   const pending: { qid: string; label: string }[] = []
   for (const ideology of ideologies) {
-    const cached = cacheRead<IdeologyFamily>(`family:${PROMPT_VERSION}:${ideology.qid}`)
+    const cached = cacheRead<IdeologyFamily>(`family:${FAMILY_PROMPT_VERSION}:${ideology.qid}`)
     if (cached) known[ideology.qid] = cached
     else pending.push(ideology)
   }
@@ -610,7 +624,7 @@ export const classifyIdeologies = async (
           if (!(IDEOLOGY_FAMILIES as readonly string[]).includes(row.family)) continue
           const family = row.family as IdeologyFamily
           known[row.qid] = family
-          cacheWrite(`family:${PROMPT_VERSION}:${row.qid}`, family)
+          cacheWrite(`family:${FAMILY_PROMPT_VERSION}:${row.qid}`, family)
         }
         break
       }

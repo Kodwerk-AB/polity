@@ -55,7 +55,7 @@ jobs:
         run: |
           bun run build:schema
           git diff --exit-code schema/ || {
-            echo '::error::schema/openapi.json is stale — run `bun run build:schema` and commit'
+            echo '::error::schema/ is stale — run `bun run build:schema` and commit'
             exit 1
           }
           bun run validate

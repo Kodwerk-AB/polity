@@ -9,7 +9,7 @@ import {
   type WikidataEntity,
 } from '../net/wiki'
 import type { ChamberRole } from '../types/enums'
-import type { QID } from '../types/polity'
+import type { Entity, QID } from '../types/polity'
 
 /**
  * Country → its chambers, resolved from the Wikidata graph alone.
@@ -60,6 +60,10 @@ export interface ChamberRef {
   inferred: boolean
   /** The body is abolished or suspended and is not currently sitting. */
   dissolved?: boolean
+  /** When it stopped sitting, as precisely as the source dates it. */
+  ended?: string
+  /** What the source says took its place. */
+  replaced_by?: Entity
 }
 
 /**
@@ -214,6 +218,34 @@ const termOf = async (entity: WikidataEntity | undefined): Promise<number | unde
 const isDissolved = (entity: WikidataEntity | undefined): boolean =>
   (entity?.claims?.P576?.length ?? 0) > 0
 
+/** `+2022-01-23T00:00:00Z` → `2022-01-23`, and `+1960-00-00…` → `1960`. */
+const dateOf = (snak: { datavalue?: { value?: unknown } } | undefined): string | undefined =>
+  (snak?.datavalue?.value as { time?: string } | undefined)?.time
+    ?.slice(1, 11)
+    .replace(/(-00)+$/, '')
+
+/**
+ * The legislature a country last had, when every P194 statement has closed.
+ *
+ * Burkina Faso's one statement ended with the coup of January 2022, and the
+ * country disappeared with it. It is the case the dissolved chambers below
+ * already cover, recorded on the country instead of on the chamber.
+ */
+const lastLegislature = (country: WikidataEntity | undefined): { ids: string[]; ended?: string } => {
+  const closed = (country?.claims?.P194 ?? [])
+    .filter(statement => statement.rank !== 'deprecated')
+    .flatMap(statement => {
+      const id = (statement.mainsnak?.datavalue?.value as { id?: string } | undefined)?.id
+      return id ? [{ id, ended: dateOf(statement.qualifiers?.P582?.[0]) ?? '' }] : []
+    })
+  const ended = closed.map(({ ended }) => ended).sort().at(-1)
+  return {
+    // Two houses closed on one day are one legislature.
+    ids: closed.filter(statement => statement.ended === ended).map(({ id }) => id),
+    ...(ended ? { ended } : {}),
+  }
+}
+
 /**
  * Every chamber of a country's legislature, keyed and classified.
  *
@@ -241,7 +273,7 @@ const LEGISLATURE_OVERRIDES: Record<string, string[]> = {
 
 export const chambersOf = async (countryQid: QID): Promise<ChamberRef[]> => {
   const country = (await getEntities([countryQid], 'claims'))[countryQid]
-  const direct = [
+  const open = [
     // OPEN statements only. A country that replaced its legislature keeps the
     // old one on P194 with an end qualifier, and reading every statement took
     // the superseded body: Taiwan's five P194 values are the Legislative Yuan
@@ -250,6 +282,8 @@ export const chambersOf = async (countryQid: QID): Promise<ChamberRef[]> => {
     // while dropping the actual parliament.
     ...new Set([...openClaimIds(country, 'P194'), ...(LEGISLATURE_OVERRIDES[countryQid] ?? [])]),
   ]
+  const last = open.length ? undefined : lastLegislature(country)
+  const direct = last?.ids ?? open
   if (!direct.length) return []
   const dissolvedOnly: ChamberRef[] = []
 
@@ -293,7 +327,7 @@ export const chambersOf = async (countryQid: QID): Promise<ChamberRef[]> => {
   for (const id of candidates) {
     const entity = entities[id]
     if (!entity) continue
-    if (isDissolved(entity)) {
+    if (last || isDissolved(entity)) {
       // Keep it aside. Afghanistan, Mali, Myanmar and Niger reach here because
       // their legislatures really were dissolved — by the Taliban and by three
       // coups — and Eritrea's has never convened since 2002. Dropping the
@@ -309,6 +343,13 @@ export const chambersOf = async (countryQid: QID): Promise<ChamberRef[]> => {
         if (local && local !== name) ref.name_local = local
         const seats = seatsOf(entity)
         if (seats) ref.seats_total = seats
+        const ended = last?.ended ?? dateOf(entity.claims?.P576?.[0]?.mainsnak)
+        if (ended) ref.ended = ended
+        const successor = claimIds(entity, 'P1366')[0]
+        if (successor) {
+          const label = labelOf((await getEntities([successor], 'labels'))[successor])
+          ref.replaced_by = { qid: successor as QID, ...(label ? { label } : {}) }
+        }
         dissolvedOnly.push(ref)
       }
       continue

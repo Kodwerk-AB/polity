@@ -14,7 +14,7 @@ import {
   startedOn,
   type WikidataEntity,
 } from '../net/wiki'
-import type { ExecutivePower, GovernmentForm } from '../types/enums'
+import type { ExecutivePower, GovernmentForm, LeaderRole, Representation } from '../types/enums'
 import type { Entity, ImageRef, OfficeHolder, QID } from '../types/polity'
 
 /**
@@ -174,7 +174,28 @@ export const executivePowerOf = (
   form: GovernmentForm,
   prose: string[],
   hasHeadOfGovernment: boolean,
-  iso = ''
+  iso = '',
+  /** Offices nobody holds. The answer has to name somebody where it can. */
+  vacant: readonly LeaderRole[] = []
+): ExecutivePower => {
+  const vacantPremier = vacant.includes('head_of_government')
+  const office = governingOffice(form, prose, hasHeadOfGovernment || vacantPremier, iso)
+  // An empty office governs nothing. Haiti has had no president since its
+  // transitional council was dissolved, and its prime minister runs the state.
+  if (office === 'head_of_state' && vacant.includes('head_of_state') && hasHeadOfGovernment) {
+    return 'head_of_government'
+  }
+  if (office === 'head_of_government' && vacantPremier && !vacant.includes('head_of_state')) {
+    return 'head_of_state'
+  }
+  return office
+}
+
+const governingOffice = (
+  form: GovernmentForm,
+  prose: string[],
+  hasHeadOfGovernment: boolean,
+  iso: string
 ): ExecutivePower => {
   const line = prose.join(' ').toLowerCase()
 
@@ -503,6 +524,43 @@ const holderOfOffice = async (
   return undefined
 }
 
+/**
+ * Whether the head of state speaks politically or ceremonially.
+ *
+ * The form is the first guess: in a parliamentary republic or a constitutional
+ * monarchy the head of state is ceremonial. It is only a guess, because P122 is
+ * frequently too coarse to settle it, so the OFFICES decide where they can.
+ */
+export const representationOf = (
+  form: GovernmentForm,
+  head_of_state: Pick<OfficeHolder, 'name' | 'office'>,
+  hasHeadOfGovernment: boolean
+): Representation => {
+  // Where one person holds both jobs, the head of state is by definition the
+  // political leader — South Africa and El Salvador are parliamentary and
+  // presidential republics respectively whose president is both, and calling
+  // either ceremonial would be plainly wrong.
+  if (!hasHeadOfGovernment) return 'political'
+
+  // A crowned head of state is ceremonial whenever a prime minister exists,
+  // whatever the form folded to — and a president in a system Wikidata could
+  // not classify is political, since a purely ceremonial presidency is the
+  // exception that a parliamentary form would have named.
+  //
+  // EXCEPT under an absolute monarchy, where the crown IS the executive and
+  // the prime minister serves at its pleasure. Reading the title alone made
+  // Brunei's Sultan, Oman's Sultan and Saudi Arabia's King ceremonial — the
+  // exact inverse of their power — because each appoints a premier beneath
+  // them. `form` is what separates them from Britain and Sweden, and it is
+  // stated outright on all three rather than inferred.
+  const office = `${head_of_state.office?.label ?? ''} ${head_of_state.name}`
+  if (form === 'absolute_monarchy') return 'political'
+  if (/\b(king|queen|emir|sultan|emperor|grand duke|prince)\b/i.test(office)) return 'ceremonial'
+  return form === 'parliamentary_republic' || form === 'constitutional_monarchy'
+    ? 'ceremonial'
+    : 'political'
+}
+
 export const leadersOf = async (
   countryQid: QID,
   form: GovernmentForm,
@@ -618,10 +676,8 @@ export const leadersOf = async (
     }
   }
 
-  // The form is the first guess: in a parliamentary republic or a
-  // constitutional monarchy the head of state is ceremonial.
-  //
-  // It is only a guess, because P122 is frequently too coarse to settle it.
+  // Provisional: `representationOf` settles it below, once both offices are
+  // known. The form alone is too coarse.
   // Egypt is filed a bare "republic" and folds to parliamentary, which made
   // el-Sisi — the dominant executive of a presidential system — ceremonial.
   // India folds to presidential on "constitutional republic", which made
@@ -630,41 +686,15 @@ export const leadersOf = async (
   // The OFFICE decides where the form cannot. A head of state who is called a
   // president and who also appoints the government is political; a monarch is
   // ceremonial wherever a prime minister exists.
-  const ceremonialByForm =
-    form === 'parliamentary_republic' || form === 'constitutional_monarchy'
-  const head_of_state = await build(HEAD_OF_STATE, ceremonialByForm ? 'ceremonial' : 'political')
+  const head_of_state = await build(HEAD_OF_STATE, 'political')
   const head_of_government = await build(HEAD_OF_GOVERNMENT, 'political')
 
   const same =
     !!head_of_state && !!head_of_government &&
     head_of_state.person.qid === head_of_government.person.qid
 
-  // …but the OFFICE overrules the form. Where one person holds both jobs, the
-  // head of state is by definition the political leader — South Africa and El
-  // Salvador are parliamentary and presidential republics respectively whose
-  // president is both, and calling either ceremonial would be plainly wrong.
-  if (head_of_state && (same || !head_of_government)) head_of_state.represents = 'political'
-
-  // A crowned head of state is ceremonial whenever a prime minister exists,
-  // whatever the form folded to — and a president in a system Wikidata could
-  // not classify is political, since a purely ceremonial presidency is the
-  // exception that a parliamentary form would have named.
-  //
-  // EXCEPT under an absolute monarchy, where the crown IS the executive and
-  // the prime minister serves at its pleasure. Reading the title alone made
-  // Brunei's Sultan, Oman's Sultan and Saudi Arabia's King ceremonial — the
-  // exact inverse of their power — because each appoints a premier beneath
-  // them. `form` is what separates them from Britain and Sweden, and it is
-  // stated outright on all three rather than inferred.
-  if (head_of_state && head_of_government) {
-    const office = `${head_of_state.office?.label ?? ''} ${head_of_state.name}`
-    if (form === 'absolute_monarchy') {
-      head_of_state.represents = 'political'
-    } else if (/\b(king|queen|emir|sultan|emperor|grand duke|prince)\b/i.test(office)) {
-      head_of_state.represents = 'ceremonial'
-    } else if (form === 'other' || form === 'dominant_party_state' || form === 'one_party_state') {
-      head_of_state.represents = 'political'
-    }
+  if (head_of_state) {
+    head_of_state.represents = representationOf(form, head_of_state, !same && !!head_of_government)
   }
 
   // A form of `presidential_republic` alongside a SEPARATE head of government

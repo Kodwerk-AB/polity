@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "polity",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "description": "Every country's government, parliament and parties — as structured, typed, verifiable data. Generated from Wikidata and Wikipedia, rebuilt on a schedule, published as static JSON.",
     "license": {
       "name": "ODbL-1.0",
@@ -200,6 +200,26 @@
                 },
                 "authority": {
                   "type": "string"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "co_holders": {
+            "type": "array",
+            "description": "Others who hold this same office equally — San Marino's second captain regent, Andorra's other co-prince. This record describes the first holder the source lists; the order carries no rank. Never a deputy, and never a rival (see contested_by).",
+            "items": {
+              "type": "object",
+              "required": [
+                "name"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "qid": {
+                  "type": "string",
+                  "pattern": "^Q[0-9]+$"
                 }
               },
               "additionalProperties": false
@@ -705,6 +725,31 @@
           "alliance": {
             "type": "string"
           },
+          "members": {
+            "type": "array",
+            "description": "The parties this row`s own seats belong to, where the source breaks it down. Detail, never additional seats: summing these on top of `seats` counts the same people twice. May cover only part of the row.",
+            "items": {
+              "type": "object",
+              "required": [
+                "name",
+                "seats"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "seats": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "qid": {
+                  "type": "string",
+                  "pattern": "^Q[0-9]+$"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
           "vote_share": {
             "type": "number",
             "minimum": 0,
@@ -851,6 +896,31 @@
                 },
                 "alliance": {
                   "type": "string"
+                },
+                "members": {
+                  "type": "array",
+                  "description": "The parties this row`s own seats belong to, where the source breaks it down. Detail, never additional seats: summing these on top of `seats` counts the same people twice. May cover only part of the row.",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "name",
+                      "seats"
+                    ],
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      },
+                      "seats": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "qid": {
+                        "type": "string",
+                        "pattern": "^Q[0-9]+$"
+                      }
+                    },
+                    "additionalProperties": false
+                  }
                 },
                 "vote_share": {
                   "type": "number",
@@ -1308,6 +1378,26 @@
                   "additionalProperties": false
                 }
               },
+              "co_holders": {
+                "type": "array",
+                "description": "Others who hold this same office equally — San Marino's second captain regent, Andorra's other co-prince. This record describes the first holder the source lists; the order carries no rank. Never a deputy, and never a rival (see contested_by).",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "name"
+                  ],
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "qid": {
+                      "type": "string",
+                      "pattern": "^Q[0-9]+$"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
               "office": {
                 "type": "object",
                 "required": [
@@ -1484,6 +1574,17 @@
             },
             "additionalProperties": false
           },
+          "vacant_offices": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "head_of_state",
+                "head_of_government"
+              ]
+            },
+            "description": "Offices that exist and stand empty, as the country`s article states. Absent when none does. This is what separates a vacant premiership from one person holding both offices."
+          },
           "head_of_government": {
             "oneOf": [
               {
@@ -1535,6 +1636,26 @@
                         },
                         "authority": {
                           "type": "string"
+                        }
+                      },
+                      "additionalProperties": false
+                    }
+                  },
+                  "co_holders": {
+                    "type": "array",
+                    "description": "Others who hold this same office equally — San Marino's second captain regent, Andorra's other co-prince. This record describes the first holder the source lists; the order carries no rank. Never a deputy, and never a rival (see contested_by).",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "name"
+                      ],
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "qid": {
+                          "type": "string",
+                          "pattern": "^Q[0-9]+$"
                         }
                       },
                       "additionalProperties": false
@@ -2141,6 +2262,31 @@
                       "alliance": {
                         "type": "string"
                       },
+                      "members": {
+                        "type": "array",
+                        "description": "The parties this row`s own seats belong to, where the source breaks it down. Detail, never additional seats: summing these on top of `seats` counts the same people twice. May cover only part of the row.",
+                        "items": {
+                          "type": "object",
+                          "required": [
+                            "name",
+                            "seats"
+                          ],
+                          "properties": {
+                            "name": {
+                              "type": "string"
+                            },
+                            "seats": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "qid": {
+                              "type": "string",
+                              "pattern": "^Q[0-9]+$"
+                            }
+                          },
+                          "additionalProperties": false
+                        }
+                      },
                       "vote_share": {
                         "type": "number",
                         "minimum": 0,
@@ -2295,7 +2441,46 @@
               },
               "additionalProperties": false
             },
-            "description": "One entry for unicameral, two for bicameral. The shape never changes, so a consumer writes one code path. Pick by role, never by index."
+            "description": "One entry for unicameral, two for bicameral. The shape never changes, so a consumer writes one code path. Pick by role, never by index.",
+            "minItems": 1
+          },
+          "legislature": {
+            "type": "object",
+            "required": [
+              "state"
+            ],
+            "description": "Present only when no legislature is sitting: it was dissolved and nothing has been elected since. `chambers` holds what the country had.",
+            "properties": {
+              "state": {
+                "type": "string",
+                "enum": [
+                  "suspended"
+                ]
+              },
+              "ended": {
+                "type": "string",
+                "description": "YYYY, YYYY-MM or YYYY-MM-DD."
+              },
+              "replaced_by": {
+                "type": "object",
+                "required": [
+                  "qid"
+                ],
+                "properties": {
+                  "qid": {
+                    "type": "string",
+                    "pattern": "^Q[0-9]+$",
+                    "description": "Wikidata entity id."
+                  },
+                  "label": {
+                    "type": "string",
+                    "description": "English label. May be absent."
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
           },
           "government": {
             "type": "object",
@@ -2680,6 +2865,26 @@
                         "additionalProperties": false
                       }
                     },
+                    "co_holders": {
+                      "type": "array",
+                      "description": "Others who hold this same office equally — San Marino's second captain regent, Andorra's other co-prince. This record describes the first holder the source lists; the order carries no rank. Never a deputy, and never a rival (see contested_by).",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "name"
+                        ],
+                        "properties": {
+                          "name": {
+                            "type": "string"
+                          },
+                          "qid": {
+                            "type": "string",
+                            "pattern": "^Q[0-9]+$"
+                          }
+                        },
+                        "additionalProperties": false
+                      }
+                    },
                     "office": {
                       "type": "object",
                       "required": [
@@ -2856,6 +3061,17 @@
                   },
                   "additionalProperties": false
                 },
+                "vacant_offices": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "head_of_state",
+                      "head_of_government"
+                    ]
+                  },
+                  "description": "Offices that exist and stand empty, as the country`s article states. Absent when none does. This is what separates a vacant premiership from one person holding both offices."
+                },
                 "head_of_government": {
                   "oneOf": [
                     {
@@ -2907,6 +3123,26 @@
                               },
                               "authority": {
                                 "type": "string"
+                              }
+                            },
+                            "additionalProperties": false
+                          }
+                        },
+                        "co_holders": {
+                          "type": "array",
+                          "description": "Others who hold this same office equally — San Marino's second captain regent, Andorra's other co-prince. This record describes the first holder the source lists; the order carries no rank. Never a deputy, and never a rival (see contested_by).",
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "name"
+                            ],
+                            "properties": {
+                              "name": {
+                                "type": "string"
+                              },
+                              "qid": {
+                                "type": "string",
+                                "pattern": "^Q[0-9]+$"
                               }
                             },
                             "additionalProperties": false
@@ -3513,6 +3749,31 @@
                             "alliance": {
                               "type": "string"
                             },
+                            "members": {
+                              "type": "array",
+                              "description": "The parties this row`s own seats belong to, where the source breaks it down. Detail, never additional seats: summing these on top of `seats` counts the same people twice. May cover only part of the row.",
+                              "items": {
+                                "type": "object",
+                                "required": [
+                                  "name",
+                                  "seats"
+                                ],
+                                "properties": {
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "seats": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  },
+                                  "qid": {
+                                    "type": "string",
+                                    "pattern": "^Q[0-9]+$"
+                                  }
+                                },
+                                "additionalProperties": false
+                              }
+                            },
                             "vote_share": {
                               "type": "number",
                               "minimum": 0,
@@ -3667,7 +3928,46 @@
                     },
                     "additionalProperties": false
                   },
-                  "description": "One entry for unicameral, two for bicameral. The shape never changes, so a consumer writes one code path. Pick by role, never by index."
+                  "description": "One entry for unicameral, two for bicameral. The shape never changes, so a consumer writes one code path. Pick by role, never by index.",
+                  "minItems": 1
+                },
+                "legislature": {
+                  "type": "object",
+                  "required": [
+                    "state"
+                  ],
+                  "description": "Present only when no legislature is sitting: it was dissolved and nothing has been elected since. `chambers` holds what the country had.",
+                  "properties": {
+                    "state": {
+                      "type": "string",
+                      "enum": [
+                        "suspended"
+                      ]
+                    },
+                    "ended": {
+                      "type": "string",
+                      "description": "YYYY, YYYY-MM or YYYY-MM-DD."
+                    },
+                    "replaced_by": {
+                      "type": "object",
+                      "required": [
+                        "qid"
+                      ],
+                      "properties": {
+                        "qid": {
+                          "type": "string",
+                          "pattern": "^Q[0-9]+$",
+                          "description": "Wikidata entity id."
+                        },
+                        "label": {
+                          "type": "string",
+                          "description": "English label. May be absent."
+                        }
+                      },
+                      "additionalProperties": false
+                    }
+                  },
+                  "additionalProperties": false
                 },
                 "government": {
                   "type": "object",

@@ -17,51 +17,63 @@ import type { PolityDataset } from '../src/types/polity'
  * outage, and neither costs anything to keep.
  */
 
-const dataset: PolityDataset = JSON.parse(readFileSync('data/polity.json', 'utf8'))
+/** Every version still served. v1 keeps the shape its consumers were promised. */
+const VERSIONS = [
+  { version: 'v1', data: 'data/polity.json', schema: 'schema/openapi.json' },
+  { version: 'v2', data: 'data/polity.v2.json', schema: 'schema/openapi.v2.json' },
+]
 
-mkdirSync('site/v1/countries', { recursive: true })
+for (const { version, data, schema } of VERSIONS) {
+  const dataset: PolityDataset = JSON.parse(readFileSync(data, 'utf8'))
 
-// The complete dataset, unchanged.
-copyFileSync('data/polity.json', 'site/v1/polity.json')
-copyFileSync('schema/openapi.json', 'site/v1/openapi.json')
+  mkdirSync(`site/${version}/countries`, { recursive: true })
 
-// One file per country, keyed by the ISO code a consumer already has.
-for (const [iso, country] of Object.entries(dataset.countries)) {
-  writeFileSync(`site/v1/countries/${iso}.json`, `${JSON.stringify(country)}\n`)
+  // The complete dataset, unchanged.
+  copyFileSync(data, `site/${version}/polity.json`)
+  copyFileSync(schema, `site/${version}/openapi.json`)
+
+  // One file per country, keyed by the ISO code a consumer already has.
+  for (const [iso, country] of Object.entries(dataset.countries)) {
+    writeFileSync(`site/${version}/countries/${iso}.json`, `${JSON.stringify(country)}\n`)
+  }
+
+  /**
+   * An index worth fetching on its own.
+   *
+   * Enough to render a country list, a picker or a coverage table without
+   * pulling any country file: the name, how many chambers, how many seats, and
+   * the two fields most likely to be filtered on. 193 rows, a few KB.
+   */
+  const index = {
+    schema_version: dataset.schema_version,
+    generated_at: dataset.generated_at,
+    countries: Object.entries(dataset.countries).map(([iso, country]) => ({
+      iso,
+      name: country.name,
+      form: country.form,
+      chambers: country.chambers.length,
+      seats: country.chambers.reduce((total, chamber) => total + chamber.seats_total, 0),
+      ...(country.legislature ? { legislature: country.legislature.state } : {}),
+      ...(country.democracy ? { democracy: country.democracy.score } : {}),
+      // The weakest confidence of any chamber — what a consumer should trust the
+      // country to no more than.
+      confidence:
+        !country.chambers.length ||
+        country.chambers.some(chamber => chamber.confidence === 'flagged')
+        ? 'flagged'
+        : country.chambers.some(chamber => chamber.confidence === 'partial')
+          ? 'partial'
+          : 'high',
+    })),
+    omissions: dataset.omissions,
+  }
+  writeFileSync(`site/${version}/index.json`, `${JSON.stringify(index, null, 1)}\n`)
+
+  console.log(
+    `wrote site/${version} — ${Object.keys(dataset.countries).length} country files, index, dataset, schema`
+  )
 }
-
-/**
- * An index worth fetching on its own.
- *
- * Enough to render a country list, a picker or a coverage table without
- * pulling any country file: the name, how many chambers, how many seats, and
- * the two fields most likely to be filtered on. 193 rows, a few KB.
- */
-const index = {
-  schema_version: dataset.schema_version,
-  generated_at: dataset.generated_at,
-  countries: Object.entries(dataset.countries).map(([iso, country]) => ({
-    iso,
-    name: country.name,
-    form: country.form,
-    chambers: country.chambers.length,
-    seats: country.chambers.reduce((total, chamber) => total + chamber.seats_total, 0),
-    ...(country.democracy ? { democracy: country.democracy.score } : {}),
-    // The weakest confidence of any chamber — what a consumer should trust the
-    // country to no more than.
-    confidence: country.chambers.some(chamber => chamber.confidence === 'flagged')
-      ? 'flagged'
-      : country.chambers.some(chamber => chamber.confidence === 'partial')
-        ? 'partial'
-        : 'high',
-  })),
-  omissions: dataset.omissions,
-}
-writeFileSync('site/v1/index.json', `${JSON.stringify(index, null, 1)}\n`)
 
 // GitHub Pages runs Jekyll by default, which ignores directories starting with
 // an underscore and can rewrite files. Nothing here needs processing.
 writeFileSync('site/.nojekyll', '')
-
-const countries = Object.keys(dataset.countries).length
-console.log(`wrote site/v1 — ${countries} country files, index, dataset, schema`)

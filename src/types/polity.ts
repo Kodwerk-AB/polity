@@ -7,6 +7,7 @@ import type {
   ExecutivePower,
   Recognition,
   IdeologyFamily,
+  LeaderRole,
   ImageHost,
   ImageRestriction,
   MandateState,
@@ -122,7 +123,15 @@ export interface ImageRef {
  * unresolvable party leaves `party: null` and lowers `confidence`.
  */
 export interface OfficeHolder {
-  person: Entity
+  /**
+   * The person, as an entity where one is known.
+   *
+   * `qid` is absent when the name was read from an article that links no
+   * identifiable person. It used to be left pointing at the PREDECESSOR in that
+   * case, which is the one wrong answer a join key can give: absence is
+   * honest, and somebody else's identifier silently is not.
+   */
+  person: Partial<Entity>
   name: string
   /**
    * The office itself — "Prime Minister of Sweden", as an entity.
@@ -172,9 +181,13 @@ export interface OfficeHolder {
    *
    * Set means the NAME came from the country's article because the structured
    * record named somebody who has left. The name is current; the fields that
-   * would describe them — start date, portrait, party, entity id — are absent,
-   * because those belonged to the previous holder and attaching them here would
-   * give one person another's biography.
+   * would describe them — start date, birth year, description, portrait, party
+   * — are absent, because those belonged to the previous holder and attaching
+   * them here would give one person another's biography. `person.qid` is the new
+   * holder's own, or absent.
+   *
+   * With `derivation: 'derived'` instead, no article name was available: this
+   * is still the structured name, and the person's own record says they left.
    */
   superseded?: boolean
   /**
@@ -191,7 +204,24 @@ export interface OfficeHolder {
    * the premiership separately, and Libya's two governments agree on nobody.
    */
   contested_by?: Claimant[]
+  /**
+   * Others who hold this same office EQUALLY — San Marino's second captain
+   * regent, Andorra's other co-prince, the rest of Bosnia's presidency.
+   *
+   * The record itself describes the first holder the source lists, so a
+   * consumer that shows one name keeps working. The order is the source's and
+   * carries no rank. Never a deputy, and never a rival: those are
+   * `contested_by`.
+   */
+  co_holders?: CoHolder[]
   provenance: Provenance
+}
+
+/** Somebody who shares an office. Named, and not otherwise described. */
+export interface CoHolder {
+  name: string
+  /** Present when the source links an article about a person. */
+  qid?: QID
 }
 
 /**
@@ -288,6 +318,30 @@ export interface Party {
 // Chambers
 // ---------------------------------------------------------------------------
 
+/** Why a country's chambers are not a sitting parliament. */
+export interface LegislatureStatus {
+  /**
+   * `suspended`: dissolved, and nothing elected since. `chambers` still holds
+   * what the country had, with whatever is known of its size.
+   * `unresolved`: the source names no legislature at all. `chambers` is EMPTY.
+   * This says what could not be found, never that the country has none.
+   */
+  state: 'suspended' | 'unresolved'
+  /** When it stopped sitting: a date, or only a year or month. */
+  ended?: string
+  /** The body the source says took its place, usually an appointed one. */
+  replaced_by?: Entity
+}
+
+/** One party's part of a bloc that is seated as a single row. */
+export interface SeatShare {
+  /** As the source names it, which is often an abbreviation. */
+  name: string
+  seats: number
+  /** Absent for independents, and where the party did not resolve. */
+  qid?: QID
+}
+
 /**
  * One bloc's seats in one chamber.
  *
@@ -311,6 +365,14 @@ export interface Seating {
    * would not put it.
    */
   alliance?: string
+  /**
+   * The parties this row's own seats belong to, where the source breaks it down.
+   *
+   * DETAIL, never additional seats: these are the same people as `seats`, so
+   * adding them to anything counts them twice. They may also cover only part of
+   * the row, since a source can mention two members of seventeen.
+   */
+  members?: SeatShare[]
   /** Share of the national vote, when the source publishes one. */
   vote_share?: number
 }
@@ -489,13 +551,21 @@ export interface Polity {
   /** Every raw P122 label at preferred rank, unfolded. */
   form_raw: string[]
   /**
-   * Head of state, always present for a sovereign state.
-   * Head of government is `null` when the SAME PERSON holds both offices —
-   * explicitly, rather than by repeating the entry, so "one person" is
-   * distinguishable from "we only found one".
+   * Head of state, or `null` when nobody holds the office — Haiti since its
+   * transitional council was dissolved. Head of government is `null` when the
+   * SAME PERSON holds both offices — explicitly, rather than by repeating the
+   * entry, so "one person" is distinguishable from "we only found one".
+   *
+   * A null whose office is listed in `vacant_offices` is a vacancy the source
+   * states. A null head of state NOT listed there could not be resolved.
    */
-  head_of_state: OfficeHolder
+  head_of_state: OfficeHolder | null
   head_of_government: OfficeHolder | null
+  /**
+   * Offices that exist and stand empty, as the country's article states it.
+   * Absent when none does, which is nearly always.
+   */
+  vacant_offices?: LeaderRole[]
   /**
    * Which of the two offices actually runs the government.
    *
@@ -514,6 +584,13 @@ export interface Polity {
   parties: Record<QID, Party>
   /** One entry for unicameral, two for bicameral. Never a different shape. */
   chambers: Chamber[]
+  /**
+   * Set when no legislature is sitting. Absent, meaning one is, nearly always.
+   *
+   * A junta that dissolves a parliament does not dissolve the country, and its
+   * leaders are what a reader looks it up for.
+   */
+  legislature?: LegislatureStatus
   government: Government
   /**
    * V-Dem's electoral democracy index for the country, 0–1.

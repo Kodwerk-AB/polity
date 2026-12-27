@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { landslideOr, selectionOf, withoutAllianceHeaders } from './build'
+import { landslideOr, legislatureOf, selectionOf, withoutAllianceHeaders } from './build'
 import { personName, resolveStatement } from './net/wiki'
 import { executivePowerOf, trustedHolder } from './resolve/leaders'
 import { FREE_ELECTION_SCORE } from './resolve/democracy'
@@ -97,14 +97,18 @@ describe('withoutAllianceHeaders', () => {
       bloc('Kenya Kwanza', 179),
       bloc('United Democratic Alliance', 143, 'Kenya Kwanza'),
       bloc('Amani National Congress', 7, 'Kenya Kwanza'),
+      bloc('its twelve others', 26, 'Kenya Kwanza'),
       bloc('Azimio la Umoja', 158),
       bloc('Orange Democratic Movement', 89, 'Azimio la Umoja'),
+      bloc('its eight others', 72, 'Azimio la Umoja'),
       bloc('Independents', 12),
     ])
     expect(kept.map(row => row.name)).toEqual([
       'United Democratic Alliance',
       'Amani National Congress',
+      'its twelve others',
       'Orange Democratic Movement',
+      'its eight others',
       'Independents',
     ])
   })
@@ -121,6 +125,33 @@ describe('withoutAllianceHeaders', () => {
       bloc('The Left', 64),
     ]
     expect(withoutAllianceHeaders(bundestag)).toEqual(bundestag)
+  })
+
+  it('keeps a party that smaller ones sit with', () => {
+    // Mauritania: two parties sit in El Insaf's bloc, and dropping its row as
+    // their header lost 110 of 176 seats.
+    const mauritania = [bloc('El Insaf', 107), bloc('UDP', 10, 'El Insaf'), bloc('Justice', 6, 'El Insaf')]
+    expect(withoutAllianceHeaders(mauritania)).toEqual(mauritania)
+  })
+
+  it('keeps the seats an alliance holds outside its parties', () => {
+    // Malaysia lists GRS (7) and under it "Direct member (4)", which is GRS too.
+    const sabah = [
+      bloc('Gabungan Rakyat Sabah', 4),
+      bloc('UPKO', 2, 'Gabungan Rakyat Sabah'),
+      bloc('PBS', 1, 'Gabungan Rakyat Sabah'),
+    ]
+    expect(withoutAllianceHeaders(sabah)).toEqual(sabah)
+  })
+
+  it('drops an alliance header on each side of the house', () => {
+    const { length } = withoutAllianceHeaders([
+      bloc('BN', 2),
+      bloc('UMNO', 2, 'BN'),
+      { ...bloc('BN', 28), standing: 'opposition' as const },
+      { ...bloc('UMNO', 28, 'BN'), standing: 'opposition' as const },
+    ])
+    expect(length).toBe(2)
   })
 
   it('leaves a chamber with no nesting untouched', () => {
@@ -464,6 +495,36 @@ describe('personName', () => {
     expect(personName(person('Edeupa Yerimin', 'Russell Dlamini'))).toBe('Russell Dlamini')
   })
 
+  it('refuses a label that says something about the person', () => {
+    // Published in December 2026. It shares two words with the title, so the
+    // shared-word test passed it.
+    expect(personName(person('Mojtaba Khamenei is dead', 'Mojtaba Khamenei'))).toBe(
+      'Mojtaba Khamenei'
+    )
+    expect(personName(person('Mojtaba Khamenei Is Dead', 'Mojtaba Khamenei'))).toBe(
+      'Mojtaba Khamenei'
+    )
+    expect(personName(person('the idiot Narendra Modi', 'Narendra Modi'))).toBe('Narendra Modi')
+    expect(personName(person('Emmanuel Macron!!!', 'Emmanuel Macron'))).toBe('Emmanuel Macron')
+  })
+
+  it('keeps longer names, epithets and lowercase particles', () => {
+    for (const [label, title] of [
+      ['Salman bin Abdulaziz Al Saud', 'Salman of Saudi Arabia'],
+      ['Luiz Inácio Lula da Silva', 'Lula da Silva'],
+      ['Mahamat Idriss Déby Itno', 'Mahamat Déby'],
+      ['Charles III of the United Kingdom', 'Charles III'],
+      ['Philip "Brave" Davis', 'Philip Davis (Bahamian politician)'],
+      ['Salman bin Hamad, Crown Prince of Bahrain', 'Salman bin Hamad Al Khalifa'],
+      ['Mohamed Ould Ghazouani', 'Mohamed Ould Cheikh El Ghazouani'],
+      ['Abdul Hamid al-Dbeibah', 'Abdul Hamid Dbeibeh'],
+      ['Gaston Browne', 'Gaston Browne'],
+      ['Fatafehi Fakafānua, 8th Lord Fakafānua', 'Fatafehi Fakafānua'],
+    ]) {
+      expect(personName(person(label, title)), label).toBe(label)
+    }
+  })
+
   it('completes a name cut off on a connecting particle', () => {
     // Qatar's emir read "Tamim bin Hamad Al" — the particle is meaningless in
     // final position, so this cannot fire on a complete name.
@@ -538,5 +599,34 @@ describe('executivePowerOf — an executive presidency', () => {
     expect(
       at('parliamentary_republic', ['federal parliamentary republic', 'Federal parliamentary republic'])
     ).toBe('head_of_government')
+  })
+})
+
+describe('legislatureOf', () => {
+  it('says nothing about a legislature that is sitting', () => {
+    expect(legislatureOf([{}], [{ last_election: '2024-07-04' }])).toBeUndefined()
+    // One house of two dissolved is a legislature still sitting.
+    expect(legislatureOf([{}, { dissolved: true }], [])).toBeUndefined()
+  })
+
+  it('dates a suspended one and names what replaced it', () => {
+    const replaced_by = { qid: 'Q113571710' as QID, label: "People's Legislative Assembly" }
+    expect(
+      legislatureOf(
+        [{ dissolved: true, ended: '2022-01-23', replaced_by }],
+        [{ last_election: '2020-11-22' }]
+      )
+    ).toEqual({ state: 'suspended', ended: '2022-01-23', replaced_by })
+  })
+
+  it('believes an election held since over a dissolution nobody has closed', () => {
+    // Myanmar, dissolved in the 2021 coup and elected again in December 2025.
+    expect(
+      legislatureOf([{ dissolved: true, ended: '2021-02-01' }], [{ last_election: '2025-12-28' }])
+    ).toBeUndefined()
+  })
+
+  it('separates not knowing from knowing there is none', () => {
+    expect(legislatureOf([], [])).toEqual({ state: 'unresolved' })
   })
 })

@@ -1,1 +1,371 @@
-[]
+[
+ {
+  "iso": "AF",
+  "severity": "warning",
+  "message": "no composition",
+  "chamber": "National Assembly of Afghanistan"
+ },
+ {
+  "iso": "AR",
+  "severity": "warning",
+  "message": "seats 73 members in a chamber of 72",
+  "chamber": "Argentine Senate"
+ },
+ {
+  "iso": "BA",
+  "severity": "warning",
+  "message": "head of state Željka Cvijanović comes from the article: the structured record names somebody else"
+ },
+ {
+  "iso": "BF",
+  "severity": "warning",
+  "message": "head of government Jean Emmanuel Ouédraogo comes from the article: the structured record names somebody else"
+ },
+ {
+  "iso": "BF",
+  "severity": "warning",
+  "message": "no composition",
+  "chamber": "National Assembly of Burkina Faso"
+ },
+ {
+  "iso": "BI",
+  "severity": "warning",
+  "message": "seats 111 members in a chamber of 100",
+  "chamber": "National Assembly"
+ },
+ {
+  "iso": "BS",
+  "severity": "warning",
+  "message": "no composition",
+  "chamber": "House of Assembly"
+ },
+ {
+  "iso": "BT",
+  "severity": "warning",
+  "message": "no composition",
+  "chamber": "National Council of Bhutan"
+ },
+ {
+  "iso": "CD",
+  "severity": "warning",
+  "message": "no composition",
+  "chamber": "Senate of the Democratic Republic of the Congo"
+ },
+ {
+  "iso": "CF",
+  "severity": "warning",
+  "message": "lists 74 of 140 seats",
+  "chamber": "National Assembly"
+ },
+ {
+  "iso": "CH",
+  "severity": "warning",
+  "message": "head of state Guy Parmelin comes from the article: the structured record names somebody else"
+ },
+ {
+  "iso": "CI",
+  "severity": "warning",
+  "message": "lists 97 of 99 seats",
+  "chamber": "Senate"
+ },
+ {
+  "iso": "ET",
+  "severity": "warning",
+  "message": "no composition",
+  "chamber": "House of Federation"
+ },
+ {
+  "iso": "FJ",
+  "severity": "warning",
+  "message": "head of state Naiqama Lalabalavu comes from the article: the structured record names somebody else"
+ },
+ {
+  "iso": "GA",
+  "severity": "warning",
+  "message": "head of government Hermann Immongault comes from the article: the structured record names somebody else"
+ },
+ {
+  "iso": "GA",
+  "severity": "warning",
+  "message": "no composition",
+  "chamber": "Senate"
+ },
+ {
+  "iso": "GB",
+  "severity": "warning",
+  "message": "no composition",
+  "chamber": "House of Lords"
+ },
+ {
+  "iso": "GN",
+  "severity": "warning",
+  "message": "no composition",
+  "chamber": "National Assembly"
+ },
+ {
+  "iso": "GW",
+  "severity": "warning",
+  "message": "head of government Ilídio Vieira Té comes from the article: the structured record names somebody else"
+ },
+ {
+  "iso": "GW",
+  "severity": "warning",
+  "message": "no composition",
+  "chamber": "National People's Assembly"
+ },
+ {
+  "iso": "IQ",
+  "severity": "warning",
+  "message": "lists 318 of 329 seats",
+  "chamber": "Council of Representatives of Iraq"
+ },
+ {
+  "iso": "JM",
+  "severity": "warning",
+  "message": "no composition",
+  "chamber": "House of Representatives of Jamaica"
+ },
+ {
+  "iso": "JM",
+  "severity": "warning",
+  "message": "no composition",
+  "chamber": "Senate of Jamaica"
+ },
+ {
+  "iso": "KP",
+  "severity": "warning",
+  "message": "head of government Pak Thae-song comes from the article: the structured record names somebody else"
+ },
+ {
+  "iso": "KW",
+  "severity": "warning",
+  "message": "no composition",
+  "chamber": "National Assembly of Kuwait"
+ },
+ {
+  "iso": "KZ",
+  "severity": "warning",
+  "message": "no composition",
+  "chamber": "Senate of Kazakhstan"
+ },
+ {
+  "iso": "LA",
+  "severity": "warning",
+  "message": "head of government Saleumxay Kommasith comes from the article: the structured record names somebody else"
+ },
+ {
+  "iso": "LB",
+  "severity": "warning",
+  "message": "seats 129 members in a chamber of 128",
+  "chamber": "Parliament of Lebanon"
+ },
+ {
+  "iso": "LS",
+  "severity": "warning",
+  "message": "no composition",
+  "chamber": "Senate of Lesotho"
+ },
+ {
+  "iso": "MC",
+  "severity": "warning",
+  "message": "head of government Christophe Mirmand is named, though their own record has no office still open"
+ },
+ {
+  "iso": "ML",
+  "severity": "warning",
+  "message": "no composition",
+  "chamber": "National Assembly"
+ },
+ {
+  "iso": "MM",
+  "severity": "warning",
+  "message": "seats 227 members in a chamber of 224",
+  "chamber": "Amyotha Hluttaw"
+ },
+ {
+  "iso": "MN",
+  "severity": "warning",
+  "message": "head of state Byambatsogt Sandag is named, though their own record has no office still open"
+ },
+ {
+  "iso": "MN",
+  "severity": "warning",
+  "message": "head of government Uchral Nyam-Osor is named, though their own record has no office still open"
+ },
+ {
+  "iso": "MU",
+  "severity": "warning",
+  "message": "head of government Navin Ramgoolam comes from the article: the structured record names somebody else"
+ },
+ {
+  "iso": "NA",
+  "severity": "warning",
+  "message": "head of government Elijah Ngurare is named, though their own record has no office still open"
+ },
+ {
+  "iso": "NE",
+  "severity": "warning",
+  "message": "no composition",
+  "chamber": "National Assembly"
+ },
+ {
+  "iso": "NI",
+  "severity": "warning",
+  "message": "head of state Daniel Ortega comes from the article: the structured record names somebody else"
+ },
+ {
+  "iso": "PE",
+  "severity": "warning",
+  "message": "no composition",
+  "chamber": "Congress of the Republic of Peru"
+ },
+ {
+  "iso": "PG",
+  "severity": "warning",
+  "message": "seats 119 members in a chamber of 118",
+  "chamber": "National Parliament of Papua New Guinea"
+ },
+ {
+  "iso": "PW",
+  "severity": "warning",
+  "message": "lists 15 of 16 seats",
+  "chamber": "House of Delegates of Palau"
+ },
+ {
+  "iso": "PW",
+  "severity": "warning",
+  "message": "no composition",
+  "chamber": "Senate of Palau"
+ },
+ {
+  "iso": "PY",
+  "severity": "warning",
+  "message": "head of state Pedro Alliana is named, though their own record has no office still open"
+ },
+ {
+  "iso": "RO",
+  "severity": "warning",
+  "message": "seats 347 members in a chamber of 330",
+  "chamber": "Chamber of Deputies of Romania"
+ },
+ {
+  "iso": "RW",
+  "severity": "warning",
+  "message": "seats 81 members in a chamber of 80",
+  "chamber": "Chamber of Deputies"
+ },
+ {
+  "iso": "RW",
+  "severity": "warning",
+  "message": "no composition",
+  "chamber": "Senate of Rwanda"
+ },
+ {
+  "iso": "SD",
+  "severity": "warning",
+  "message": "head of government Kamil Idris comes from the article: the structured record names somebody else"
+ },
+ {
+  "iso": "SM",
+  "severity": "warning",
+  "message": "head of state Gerardo Giovagnoli comes from the article: the structured record names somebody else"
+ },
+ {
+  "iso": "SO",
+  "severity": "warning",
+  "message": "no composition",
+  "chamber": "House of the People"
+ },
+ {
+  "iso": "SO",
+  "severity": "warning",
+  "message": "no composition",
+  "chamber": "Upper House of Somalia"
+ },
+ {
+  "iso": "ST",
+  "severity": "warning",
+  "message": "seats 57 members in a chamber of 55",
+  "chamber": "Asamblea Nacional de Santo Tomé y Príncipe"
+ },
+ {
+  "iso": "SZ",
+  "severity": "warning",
+  "message": "lists 70 of 76 seats",
+  "chamber": "House of Assembly of Eswatini"
+ },
+ {
+  "iso": "SZ",
+  "severity": "warning",
+  "message": "no composition",
+  "chamber": "Senate of Eswatini"
+ },
+ {
+  "iso": "TM",
+  "severity": "warning",
+  "message": "no composition",
+  "chamber": "Government Council of Turkmenistan"
+ },
+ {
+  "iso": "UA",
+  "severity": "warning",
+  "message": "seats 453 members in a chamber of 450",
+  "chamber": "Verkhovna Rada"
+ },
+ {
+  "iso": "UZ",
+  "severity": "warning",
+  "message": "no composition",
+  "chamber": "Senate of Uzbekistan"
+ },
+ {
+  "iso": "VA",
+  "severity": "warning",
+  "message": "no composition",
+  "chamber": "Pontifical Commission for the Vatican City State"
+ },
+ {
+  "iso": "VC",
+  "severity": "warning",
+  "message": "head of government Godwin Friday comes from the article: the structured record names somebody else"
+ },
+ {
+  "iso": "VU",
+  "severity": "warning",
+  "message": "head of government Jotham Napat comes from the article: the structured record names somebody else"
+ },
+ {
+  "iso": "WS",
+  "severity": "warning",
+  "message": "head of government Laʻauli Leuatea Schmidt comes from the article: the structured record names somebody else"
+ },
+ {
+  "iso": "XK",
+  "severity": "warning",
+  "message": "head of state Justina Shiroka Pula comes from the article: the structured record names somebody else"
+ },
+ {
+  "iso": "YE",
+  "severity": "warning",
+  "message": "no composition",
+  "chamber": "Shura Council"
+ },
+ {
+  "iso": "ZA",
+  "severity": "warning",
+  "message": "seats 91 members in a chamber of 90",
+  "chamber": "National Council of Provinces"
+ },
+ {
+  "iso": "ZW",
+  "severity": "warning",
+  "message": "seats 281 members in a chamber of 280",
+  "chamber": "National Assembly of Zimbabwe"
+ },
+ {
+  "iso": "ZW",
+  "severity": "warning",
+  "message": "seats 91 members in a chamber of 90",
+  "chamber": "Senate of Zimbabwe"
+ }
+]

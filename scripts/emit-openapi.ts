@@ -1,10 +1,12 @@
 import { writeFileSync, mkdirSync } from 'node:fs'
+import { V1_SCHEMA_VERSION } from '../src/publish/v1'
 import {
   AUTHORITIES,
   BLOC_KINDS,
   EXECUTIVE_POWERS,
   RECOGNITION,
   IDEOLOGY_FAMILIES,
+  LEADER_ROLES,
   CHAMBER_ROLES,
   CONFIDENCE,
   CONTESTATION,
@@ -94,7 +96,12 @@ const officeHolder = {
   type: 'object',
   required: ['person', 'name', 'party', 'represents', 'provenance'],
   properties: {
-    person: entity,
+    person: {
+      ...entity,
+      required: [],
+      description:
+        "qid is absent when the name was read from an article that links no identifiable person. It is never the predecessor's.",
+    },
     name: { type: 'string' },
     superseded: {
       type: 'boolean',
@@ -108,6 +115,16 @@ const officeHolder = {
         type: 'object',
         required: ['name'],
         properties: { name: { type: 'string' }, authority: { type: 'string' } },
+      },
+    },
+    co_holders: {
+      type: 'array',
+      description:
+        "Others who hold this same office equally — San Marino's second captain regent, Andorra's other co-prince. This record describes the first holder the source lists; the order carries no rank. Never a deputy, and never a rival (see contested_by).",
+      items: {
+        type: 'object',
+        required: ['name'],
+        properties: { name: { type: 'string' }, qid: { type: 'string', pattern: '^Q[0-9]+$' } },
       },
     },
     office: entity,
@@ -193,6 +210,20 @@ const seating = {
       'Confidence-and-supply is why this is not a boolean: a party holding no ministries that supplies the majority is neither government nor opposition.'
     ),
     alliance: { type: 'string' },
+    members: {
+      type: 'array',
+      description:
+        'The parties this row`s own seats belong to, where the source breaks it down. Detail, never additional seats: summing these on top of `seats` counts the same people twice. May cover only part of the row.',
+      items: {
+        type: 'object',
+        required: ['name', 'seats'],
+        properties: {
+          name: { type: 'string' },
+          seats: { type: 'integer', minimum: 0 },
+          qid: { type: 'string', pattern: '^Q[0-9]+$' },
+        },
+      },
+    },
     vote_share: { type: 'number', minimum: 0, maximum: 1 },
   },
 } as const
@@ -380,7 +411,17 @@ const polity = {
     ),
     form: enumOf(GOVERNMENT_FORMS, 'Folded from Wikidata P122 at preferred rank.'),
     form_raw: { type: 'array', items: { type: 'string' } },
-    head_of_state: officeHolder,
+    head_of_state: {
+      oneOf: [officeHolder, { type: 'null' }],
+      description:
+        'Null when nobody holds the office (listed in vacant_offices) or, rarely, when nobody could be resolved (not listed there).',
+    },
+    vacant_offices: {
+      type: 'array',
+      items: { type: 'string', enum: [...LEADER_ROLES] },
+      description:
+        'Offices that exist and stand empty, as the country`s article states. Absent when none does. This is what separates a vacant premiership from one person holding both offices.',
+    },
     head_of_government: {
       oneOf: [officeHolder, { type: 'null' }],
       description:
@@ -391,7 +432,18 @@ const polity = {
       type: 'array',
       items: chamber,
       description:
-        'One entry for unicameral, two for bicameral. The shape never changes, so a consumer writes one code path. Pick by role, never by index.',
+        'One entry for unicameral, two for bicameral. The shape never changes, so a consumer writes one code path. Pick by role, never by index. Empty only where `legislature.state` is `unresolved`.',
+    },
+    legislature: {
+      type: 'object',
+      required: ['state'],
+      description:
+        'Present only when no legislature is sitting. `suspended`: dissolved with nothing elected since, and `chambers` holds what the country had. `unresolved`: the source names no legislature and `chambers` is EMPTY, which does not mean the country has none.',
+      properties: {
+        state: { type: 'string', enum: ['suspended', 'unresolved'] },
+        ended: { type: 'string', description: 'YYYY, YYYY-MM or YYYY-MM-DD.' },
+        replaced_by: entity,
+      },
     },
     government,
     democracy: {
@@ -404,11 +456,46 @@ const polity = {
   },
 } as const
 
-const spec = {
+/**
+ * What /v1/ promised: a head of state with a Q-id, and at least one chamber.
+ * `src/publish/v1.ts` makes the data fit; this is what it is checked against.
+ */
+const officeHolderV1 = {
+  ...officeHolder,
+  properties: { ...officeHolder.properties, person: entity },
+}
+const polityV1 = {
+  ...polity,
+  properties: {
+    ...polity.properties,
+    head_of_state: officeHolderV1,
+    head_of_government: {
+      ...polity.properties.head_of_government,
+      oneOf: [officeHolderV1, { type: 'null' }],
+    },
+    chambers: {
+      ...polity.properties.chambers,
+      minItems: 1,
+      description:
+        'One entry for unicameral, two for bicameral. The shape never changes, so a consumer writes one code path. Pick by role, never by index.',
+    },
+    legislature: {
+      ...polity.properties.legislature,
+      description:
+        'Present only when no legislature is sitting: it was dissolved and nothing has been elected since. `chambers` holds what the country had.',
+      properties: {
+        ...polity.properties.legislature.properties,
+        state: { type: 'string', enum: ['suspended'] },
+      },
+    },
+  },
+}
+
+const specFor = (version: string, officeHolder: object, polity: object) => ({
   openapi: '3.1.0',
   info: {
     title: 'polity',
-    version: '1.0.0',
+    version,
     description:
       "Every country's government, parliament and parties — as structured, typed, verifiable data. Generated from Wikidata and Wikipedia, rebuilt on a schedule, published as static JSON.",
     license: { name: 'ODbL-1.0', url: 'https://opendatacommons.org/licenses/odbl/1-0/' },
@@ -459,7 +546,7 @@ const spec = {
       },
     },
   },
-}
+})
 
 mkdirSync('schema', { recursive: true })
 /**
@@ -486,8 +573,13 @@ const sealed = (node: unknown): unknown => {
   return copy
 }
 
-writeFileSync('schema/openapi.json', `${JSON.stringify(sealed(spec), null, 2)}\n`)
-console.log(
-  `wrote schema/openapi.json — ${Object.keys(spec.components.schemas).length} schemas, ` +
-    `${[STANDINGS, CHAMBER_ROLES, CONTESTATION, GOVERNMENT_FORMS, SPECTRUM_BANDS, BLOC_KINDS, CONFIDENCE, DERIVATIONS, SOURCE_KINDS, SELECTION_METHODS, REPRESENTATION, AUTHORITIES, MANDATE_STATES, IMAGE_HOSTS, IMAGE_RESTRICTIONS, IDEOLOGY_FAMILIES, RECOGNITION, EXECUTIVE_POWERS].reduce((total, list) => total + list.length, 0)} enum values`
-)
+const enumValues = [STANDINGS, CHAMBER_ROLES, CONTESTATION, GOVERNMENT_FORMS, SPECTRUM_BANDS, BLOC_KINDS, CONFIDENCE, DERIVATIONS, SOURCE_KINDS, SELECTION_METHODS, REPRESENTATION, AUTHORITIES, MANDATE_STATES, IMAGE_HOSTS, IMAGE_RESTRICTIONS, IDEOLOGY_FAMILIES, RECOGNITION, EXECUTIVE_POWERS].reduce((total, list) => total + list.length, 0)
+for (const [path, spec] of [
+  ['schema/openapi.json', specFor(V1_SCHEMA_VERSION, officeHolderV1, polityV1)],
+  ['schema/openapi.v2.json', specFor('2.0.0', officeHolder, polity)],
+] as const) {
+  writeFileSync(path, `${JSON.stringify(sealed(spec), null, 2)}\n`)
+  console.log(
+    `wrote ${path} — ${Object.keys(spec.components.schemas).length} schemas, ${enumValues} enum values`
+  )
+}

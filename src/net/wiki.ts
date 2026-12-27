@@ -1,4 +1,5 @@
 import { IMAGE_RESTRICTIONS, type ImageRestriction } from '../types/enums'
+import { nameWords, PARTICLES, sameWord } from '../resolve/names'
 import { cacheRead, cacheWrite } from './cache'
 
 /**
@@ -233,6 +234,40 @@ const nameTokens = (value: string): string[] =>
     .split(/\s+/)
     .filter(token => token.length > 2)
 
+/** Words that make a sentence about somebody and belong in nobody's name. */
+const SENTENCE = new Set([
+  'is', 'was', 'are', 'were', 'be', 'been', 'has', 'have', 'had', 'will', 'not',
+  'a', 'an', 'his', 'her', 'who', 'this', 'that', 'dead', 'died', 'killed', 'rip',
+])
+
+/** Lowercase connectives beyond the shared particles, seen in real labels. */
+const CONNECTIVES = new Set([...PARTICLES, 'af', 'av', 'te', 'zum', 'und', 'abu', 'ou', 'i', 'in'])
+
+/**
+ * Whether a label adds ordinary words to the article title.
+ *
+ * "Mojtaba Khamenei is dead" shares two words with "Mojtaba Khamenei" and was
+ * published. What the label ADDS is the evidence: names are capitalised, so an
+ * added word in lowercase that is no particle, or one that only occurs in
+ * sentences, or stray punctuation, is somebody writing about the person.
+ * Added NAMES are ordinary — "Luiz Inácio Lula da Silva" against "Lula".
+ */
+const addsProse = (label: string, title: string): boolean => {
+  // "8th Lord Fakafānua" is a title; any other digit is not part of a name.
+  const odd = (value: string) =>
+    /[!?<>{}[\]@#=*]|\d/.test(value.replace(/\b\d+(?:st|nd|rd|th)\b/gi, ''))
+  if (odd(label) && !odd(title)) return true
+  const known = nameWords(title)
+  return label
+    .split(/[\s-]+/)
+    .flatMap(raw => nameWords(raw).map(word => ({ raw, word })))
+    .filter(({ word }) => !known.some(other => sameWord(word, other)))
+    .some(
+      ({ raw, word }) =>
+        SENTENCE.has(word) || (/^\p{Ll}/u.test(raw) && !CONNECTIVES.has(word))
+    )
+}
+
 /**
  * A person's name, with the article title as a check on a vandalised label.
  *
@@ -267,6 +302,7 @@ export const personName = (entity: WikidataEntity | undefined): string | undefin
   // "Thani". The particle is meaningless in final position, so this cannot fire
   // on a complete name.
   if (/\s(?:al|el|bin|bint|ibn|de|del|van|von|ben)$/i.test(label.trim())) return title
+  if (addsProse(label, title)) return title
   const shared = nameTokens(label).some(token => nameTokens(title).includes(token))
   return shared ? label : title
 }
@@ -292,6 +328,41 @@ export const getArticle = async (title: string): Promise<PageRevision | undefine
   const wikitext = data?.parse?.wikitext?.['*']
   if (!wikitext) return undefined
   return { title: data?.parse?.title ?? title, revid: data?.parse?.revid ?? 0, wikitext }
+}
+
+/**
+ * Templates as the text they produce, one result per template.
+ *
+ * Kept for a day, not the usual month: the point of `{{Current leader}}` is
+ * that its answer changes while the article using it does not.
+ */
+export const expandTemplates = async (templates: string[]): Promise<string[] | undefined> => {
+  const separator = '\n@@@\n'
+  const url =
+    `https://en.wikipedia.org/w/api.php?action=expandtemplates&prop=wikitext` +
+    `&text=${encodeURIComponent(templates.join(separator))}&format=json`
+  const data = await fetchJson<{ expandtemplates?: { wikitext?: string } }>(
+    url,
+    24 * 60 * 60 * 1000
+  )
+  const parts = data?.expandtemplates?.wikitext?.split(separator).map(part => part.trim())
+  return parts?.length === templates.length ? parts : undefined
+}
+
+/**
+ * HTML lists back to bullets, one mark per level.
+ *
+ * Which rows sit under which is said only by how the lists nest, and stripping
+ * the tags threw that away: Ireland's technical groups and the parties inside
+ * them became one flat run of rows, and the Dáil seated 188 of its 174.
+ */
+export const bulleted = (html: string): string => {
+  let depth = 0
+  return html.replace(/<(\/?)(ul|ol|dl|li|dd)\b[^>]*>/gi, (_tag, close: string, name: string) => {
+    if (/^(?:li|dd)$/i.test(name)) return close ? '' : `\n${'*'.repeat(Math.max(1, depth))} `
+    depth = Math.max(0, depth + (close ? -1 : 1))
+    return close && depth === 0 ? '\n' : ''
+  })
 }
 
 /**
@@ -321,8 +392,7 @@ export const getRenderedInfobox = async (title: string): Promise<string | undefi
   // mid-opposition and read as illegible.
   const start = html.search(/Political groups/i)
   if (start < 0) return undefined
-  return html
-    .slice(Math.max(0, start - 600), start + 11000)
+  return bulleted(html.slice(Math.max(0, start - 600), start + 11000))
     // Keep link targets: they are the Q-id resolution key, and stripping tags
     // outright would throw away every party's article title.
     .replace(/<a\b[^>]*href="\/wiki\/([^"#?]+)"[^>]*>([\s\S]*?)<\/a>/gi, (_m, href, text) => {
@@ -331,10 +401,12 @@ export const getRenderedInfobox = async (title: string): Promise<string | undefi
       return label ? `[[${target}|${label}]]` : `[[${target}]]`
     })
     .replace(/<style[\s\S]*?<\/style>/gi, '')
-    .replace(/<\/(?:li|tr|div|p)>/gi, '\n')
+    .replace(/<\/(?:tr|div|p)>/gi, '\n')
     .replace(/<[^>]+>/g, ' ')
     .replace(/&#160;|&nbsp;/g, ' ')
     .replace(/&amp;/g, '&')
+    // The `[a]` left where a footnote or a citation was.
+    .replace(/&#91;\s*[\w ]{1,8}\s*&#93;/g, '')
     .replace(/[ \t]+/g, ' ')
     .replace(/\n{3,}/g, '\n\n')
     .trim()
