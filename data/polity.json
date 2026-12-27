@@ -1,6 +1,6 @@
 {
  "schema_version": "1.1.0",
- "generated_at": "2026-12-27T01:26:09.182Z",
+ "generated_at": "2026-12-27T06:51:07.973Z",
  "countries": {
   "AD": {
    "iso": "AD",
@@ -5316,7 +5316,7 @@
      "selection": [
       "directly_elected"
      ],
-     "contestation": "competitive",
+     "contestation": "restricted",
      "composition": [
       {
        "party": "Q876402",
@@ -5330,70 +5330,70 @@
        "name": "Civic Solidarity Party",
        "seats": 3,
        "share": 0.024,
-       "standing": "opposition"
+       "standing": "non_attached"
       },
       {
        "party": "Q7997515",
        "name": "Justice, Law, Democracy Party",
        "seats": 2,
        "share": 0.016,
-       "standing": "opposition"
+       "standing": "non_attached"
       },
       {
        "party": "Q22813390",
        "name": "Republican Alternative Party",
        "seats": 1,
        "share": 0.008,
-       "standing": "opposition"
+       "standing": "non_attached"
       },
       {
        "party": "Q12836421",
        "name": "Azerbaijan Democratic Enlightenment Party",
        "seats": 1,
        "share": 0.008,
-       "standing": "opposition"
+       "standing": "non_attached"
       },
       {
        "party": "Q1956023",
        "name": "Motherland Party",
        "seats": 1,
        "share": 0.008,
-       "standing": "opposition"
+       "standing": "non_attached"
       },
       {
        "party": "Q289893",
        "name": "Democratic Reforms Party",
        "seats": 1,
        "share": 0.008,
-       "standing": "opposition"
+       "standing": "non_attached"
       },
       {
        "party": "Q5599720",
        "name": "Great Order Party",
        "seats": 1,
        "share": 0.008,
-       "standing": "opposition"
+       "standing": "non_attached"
       },
       {
        "party": "Q1525051",
        "name": "Azerbaijan National Independence Party",
        "seats": 1,
        "share": 0.008,
-       "standing": "opposition"
+       "standing": "non_attached"
       },
       {
        "party": null,
        "name": "Great Azerbaijan Party",
        "seats": 1,
        "share": 0.008,
-       "standing": "opposition"
+       "standing": "non_attached"
       },
       {
        "party": "Q97854795",
        "name": "National Front Party",
        "seats": 1,
        "share": 0.008,
-       "standing": "opposition"
+       "standing": "non_attached"
       },
       {
        "party": null,
@@ -15461,70 +15461,70 @@
      "selection": [
       "directly_elected"
      ],
-     "contestation": "competitive",
+     "contestation": "unknown",
      "composition": [
       {
        "party": "Q1785816",
        "name": "Congolese Party of Labour",
        "seats": 52,
        "share": 0.7222,
-       "standing": "government"
+       "standing": "non_attached"
       },
       {
        "party": "Q17075186",
        "name": "Rally for Democracy and Social Progress",
        "seats": 3,
        "share": 0.0417,
-       "standing": "opposition"
+       "standing": "non_attached"
       },
       {
        "party": "Q4677129",
        "name": "Action and Renewal Movement",
        "seats": 2,
        "share": 0.0278,
-       "standing": "opposition"
+       "standing": "non_attached"
       },
       {
        "party": "Q5136089",
        "name": "Club 2002 – Party for the Unity of the Republic",
        "seats": 2,
        "share": 0.0278,
-       "standing": "opposition"
+       "standing": "non_attached"
       },
       {
        "party": "Q3550401",
        "name": "Pan-African Union for Social Democracy",
        "seats": 1,
        "share": 0.0139,
-       "standing": "opposition"
+       "standing": "non_attached"
       },
       {
        "party": null,
        "name": "Parti républicain libéral",
        "seats": 1,
        "share": 0.0139,
-       "standing": "opposition"
+       "standing": "non_attached"
       },
       {
        "party": null,
        "name": "Union des démocrates et libéraux du Congo",
        "seats": 1,
        "share": 0.0139,
-       "standing": "opposition"
+       "standing": "non_attached"
       },
       {
        "party": null,
        "name": "Mouvement congolais pour la démocratie et le développement intégral",
        "seats": 1,
        "share": 0.0139,
-       "standing": "opposition"
+       "standing": "non_attached"
       },
       {
        "party": null,
        "name": "Le Congo en marche",
        "seats": 1,
        "share": 0.0139,
-       "standing": "opposition"
+       "standing": "non_attached"
       },
       {
        "party": null,
@@ -38362,7 +38362,7 @@
      "selection": [
       "directly_elected"
      ],
-     "contestation": "competitive",
+     "contestation": "restricted",
      "composition": [
       {
        "party": "Q56274977",
@@ -38383,105 +38383,105 @@
        "name": "Vamos",
        "seats": 40,
        "share": 0.25,
-       "standing": "opposition"
+       "standing": "non_attached"
       },
       {
        "party": "Q1237557",
        "name": "National Unity of Hope",
        "seats": 27,
        "share": 0.1688,
-       "standing": "opposition"
+       "standing": "non_attached"
       },
       {
        "party": "Q114602527",
        "name": "Cabal",
        "seats": 18,
        "share": 0.1125,
-       "standing": "opposition"
+       "standing": "non_attached"
       },
       {
        "party": "Q54263202",
        "name": "Valor",
        "seats": 11,
        "share": 0.0688,
-       "standing": "opposition"
+       "standing": "non_attached"
       },
       {
        "party": "Q6163926",
        "name": "Vision with Values",
        "seats": 9,
        "share": 0.0563,
-       "standing": "opposition"
+       "standing": "non_attached"
       },
       {
        "party": "Q6064406",
        "name": "Todos",
        "seats": 6,
        "share": 0.0375,
-       "standing": "opposition"
+       "standing": "non_attached"
       },
       {
        "party": "Q115152508",
        "name": "Nosotros",
        "seats": 5,
        "share": 0.0313,
-       "standing": "opposition"
+       "standing": "non_attached"
       },
       {
        "party": "Q115800537",
        "name": "Will, Opportunity and Solidarity",
        "seats": 4,
        "share": 0.025,
-       "standing": "opposition"
+       "standing": "non_attached"
       },
       {
        "party": "Q54263417",
        "name": "Bienestar Nacional",
        "seats": 4,
        "share": 0.025,
-       "standing": "opposition"
+       "standing": "non_attached"
       },
       {
        "party": "Q5780134",
        "name": "Commitment, Renewal and Order",
        "seats": 3,
        "share": 0.0187,
-       "standing": "opposition"
+       "standing": "non_attached"
       },
       {
        "party": "Q20102586",
        "name": "Victory",
        "seats": 3,
        "share": 0.0187,
-       "standing": "opposition"
+       "standing": "non_attached"
       },
       {
        "party": "Q2395412",
        "name": "Unionist Party",
        "seats": 2,
        "share": 0.0125,
-       "standing": "opposition"
+       "standing": "non_attached"
       },
       {
        "party": "Q120719595",
        "name": "Elephant Community",
        "seats": 1,
        "share": 0.0063,
-       "standing": "opposition"
+       "standing": "non_attached"
       },
       {
        "party": "Q115152164",
        "name": "Cambio",
        "seats": 1,
        "share": 0.0063,
-       "standing": "opposition"
+       "standing": "non_attached"
       },
       {
        "party": "Q120719744",
        "name": "Blue Party",
        "seats": 1,
        "share": 0.0063,
-       "standing": "opposition"
+       "standing": "non_attached"
       }
      ],
      "last_election": "2023-06-25",
@@ -65844,21 +65844,21 @@
        "name": "Maldives Development Alliance",
        "seats": 2,
        "share": 0.0215,
-       "standing": "opposition"
+       "standing": "non_attached"
       },
       {
        "party": "Q7314626",
        "name": "Jumhooree Party",
        "seats": 1,
        "share": 0.0108,
-       "standing": "opposition"
+       "standing": "non_attached"
       },
       {
        "party": "Q109973436",
        "name": "Maldives National Party",
        "seats": 1,
        "share": 0.0108,
-       "standing": "opposition"
+       "standing": "non_attached"
       },
       {
        "party": null,
@@ -70027,42 +70027,42 @@
        "name": "Labour Party",
        "seats": 22,
        "share": 0.0611,
-       "standing": "opposition"
+       "standing": "non_attached"
       },
       {
        "party": "Q118896450",
        "name": "New Nigeria People's Party",
        "seats": 15,
        "share": 0.0417,
-       "standing": "opposition"
+       "standing": "non_attached"
       },
       {
        "party": "Q4729271",
        "name": "All Progressives Grand Alliance",
        "seats": 5,
        "share": 0.0139,
-       "standing": "opposition"
+       "standing": "non_attached"
       },
       {
        "party": "Q7550561",
        "name": "Social Democratic Party",
        "seats": 2,
        "share": 0.0056,
-       "standing": "opposition"
+       "standing": "non_attached"
       },
       {
        "party": "Q60143323",
        "name": "African Democratic Congress",
        "seats": 1,
        "share": 0.0028,
-       "standing": "opposition"
+       "standing": "non_attached"
       },
       {
        "party": "Q63434802",
        "name": "Young Progressives Party",
        "seats": 1,
        "share": 0.0028,
-       "standing": "opposition"
+       "standing": "non_attached"
       }
      ],
      "last_election": "2023-02-25",
@@ -70117,28 +70117,28 @@
        "name": "People's Democratic Party",
        "seats": 4,
        "share": 0.0367,
-       "standing": "opposition"
+       "standing": "non_attached"
       },
       {
        "party": "Q139814851",
        "name": "Nigeria Democratic Congress",
        "seats": 3,
        "share": 0.0275,
-       "standing": "opposition"
+       "standing": "non_attached"
       },
       {
        "party": "Q4729271",
        "name": "All Progressives Grand Alliance",
        "seats": 1,
        "share": 0.0092,
-       "standing": "opposition"
+       "standing": "non_attached"
       },
       {
        "party": "Q4672709",
        "name": "Accord",
        "seats": 1,
        "share": 0.0092,
-       "standing": "opposition"
+       "standing": "non_attached"
       },
       {
        "party": null,
@@ -82413,21 +82413,21 @@
      "selection": [
       "directly_elected"
      ],
-     "contestation": "uncontested",
+     "contestation": "unknown",
      "composition": [
       {
        "party": "Q140383774",
        "name": "Student List",
        "seats": 140,
        "share": 0.56,
-       "standing": "government"
+       "standing": "non_attached"
       },
       {
        "party": "Q1561673",
        "name": "United Serbia (2026 coalition)",
        "seats": 102,
        "share": 0.408,
-       "standing": "government",
+       "standing": "non_attached",
        "members": [
         {
          "name": "SNS",
@@ -82487,42 +82487,42 @@
        "name": "Alliance of Vojvodina Hungarians",
        "seats": 2,
        "share": 0.008,
-       "standing": "government"
+       "standing": "non_attached"
       },
       {
        "party": "Q106506057",
        "name": "Alternative for Changes",
        "seats": 1,
        "share": 0.004,
-       "standing": "government"
+       "standing": "non_attached"
       },
       {
        "party": "Q3366611",
        "name": "Party for Democratic Action",
        "seats": 1,
        "share": 0.004,
-       "standing": "government"
+       "standing": "non_attached"
       },
       {
        "party": "Q659344",
        "name": "Ljudski",
        "seats": 1,
        "share": 0.004,
-       "standing": "government"
+       "standing": "non_attached"
       },
       {
        "party": "Q1264885",
        "name": "Party of Democratic Action of Sandžak",
        "seats": 1,
        "share": 0.004,
-       "standing": "government"
+       "standing": "non_attached"
       },
       {
        "party": "Q24084648",
        "name": "Justice and Reconciliation Party",
        "seats": 1,
        "share": 0.004,
-       "standing": "government"
+       "standing": "non_attached"
       }
      ],
      "last_election": "2026-10-25",
@@ -82547,21 +82547,12 @@
     }
    ],
    "government": {
-    "governing": [
-     "Q140383774",
-     "Q1561673",
-     "Q1076922",
-     "Q106506057",
-     "Q3366611",
-     "Q659344",
-     "Q1264885",
-     "Q24084648"
-    ],
+    "governing": [],
     "backing": [],
-    "seats": 249,
-    "minority": false,
+    "seats": 0,
+    "minority": true,
     "authority": "established",
-    "confidence": "high",
+    "confidence": "flagged",
     "provenance": {
      "kind": "wikipedia",
      "derivation": "derived",
@@ -83102,14 +83093,14 @@
        "name": "Communist",
        "seats": 37,
        "share": 0.0822,
-       "standing": "opposition"
+       "standing": "non_attached"
       },
       {
        "party": "Q98842815",
        "name": "New People",
        "seats": 20,
        "share": 0.0444,
-       "standing": "opposition",
+       "standing": "non_attached",
        "members": [
         {
          "name": "New People",
@@ -83127,21 +83118,21 @@
        "name": "A Just Russia",
        "seats": 17,
        "share": 0.0378,
-       "standing": "opposition"
+       "standing": "non_attached"
       },
       {
        "party": "Q1190255",
        "name": "Rodina",
        "seats": 1,
        "share": 0.0022,
-       "standing": "opposition"
+       "standing": "non_attached"
       },
       {
        "party": null,
        "name": "Independent",
        "seats": 1,
        "share": 0.0022,
-       "standing": "opposition"
+       "standing": "non_attached"
       }
      ],
      "last_election": "2026-09-18",
@@ -89110,21 +89101,21 @@
        "name": "Sudan People's Liberation Movement",
        "seats": 332,
        "share": 0.6036,
-       "standing": "government"
+       "standing": "non_attached"
       },
       {
        "party": "Q17022177",
        "name": "Sudan People's Liberation Movement-in-Opposition",
        "seats": 128,
        "share": 0.2327,
-       "standing": "opposition"
+       "standing": "non_attached"
       },
       {
        "party": "Q65080239",
        "name": "South Sudan Opposition Alliance",
        "seats": 50,
        "share": 0.0909,
-       "standing": "opposition"
+       "standing": "non_attached"
       },
       {
        "party": null,
@@ -89179,21 +89170,21 @@
        "name": "Sudan People's Liberation Movement",
        "seats": 46,
        "share": 0.46,
-       "standing": "government"
+       "standing": "non_attached"
       },
       {
        "party": "Q17022177",
        "name": "Sudan People's Liberation Movement-in-Opposition",
        "seats": 27,
        "share": 0.27,
-       "standing": "opposition"
+       "standing": "non_attached"
       },
       {
        "party": "Q65080239",
        "name": "South Sudan Opposition Alliance",
        "seats": 10,
        "share": 0.1,
-       "standing": "opposition"
+       "standing": "non_attached"
       },
       {
        "party": null,
@@ -89226,14 +89217,12 @@
     }
    ],
    "government": {
-    "governing": [
-     "Q459960"
-    ],
+    "governing": [],
     "backing": [],
-    "seats": 332,
-    "minority": false,
+    "seats": 0,
+    "minority": true,
     "authority": "established",
-    "confidence": "high",
+    "confidence": "flagged",
     "provenance": {
      "kind": "wikipedia",
      "derivation": "derived",
@@ -98563,7 +98552,7 @@
        "name": "Attorney General",
        "seats": 1,
        "share": 0.0435,
-       "standing": "government"
+       "standing": "non_attached"
       }
      ],
      "last_election": "2025-11-27",
@@ -98591,8 +98580,8 @@
      "Q1255291"
     ],
     "backing": [],
-    "seats": 15,
-    "seats_with_backing": 19,
+    "seats": 14,
+    "seats_with_backing": 18,
     "minority": false,
     "authority": "established",
     "confidence": "flagged",
@@ -102171,70 +102160,70 @@
      "selection": [
       "indirectly_elected"
      ],
-     "contestation": "competitive",
+     "contestation": "unknown",
      "composition": [
       {
        "party": "Q83162",
        "name": "African National Congress",
        "seats": 43,
        "share": 0.4725,
-       "standing": "government"
+       "standing": "non_attached"
       },
       {
        "party": "Q761877",
        "name": "Democratic Alliance",
        "seats": 21,
        "share": 0.2308,
-       "standing": "opposition"
+       "standing": "non_attached"
       },
       {
        "party": "Q15613585",
        "name": "Economic Freedom Fighters",
        "seats": 10,
        "share": 0.1099,
-       "standing": "opposition"
+       "standing": "non_attached"
       },
       {
        "party": "Q124037974",
        "name": "uMkhonto weSizwe",
        "seats": 9,
        "share": 0.0989,
-       "standing": "opposition"
+       "standing": "non_attached"
       },
       {
        "party": "Q510163",
        "name": "Freedom Front Plus",
        "seats": 2,
        "share": 0.022,
-       "standing": "opposition"
+       "standing": "non_attached"
       },
       {
        "party": "Q654444",
        "name": "Inkatha Freedom Party",
        "seats": 2,
        "share": 0.022,
-       "standing": "opposition"
+       "standing": "non_attached"
       },
       {
        "party": "Q15980906",
        "name": "Patriotic Alliance",
        "seats": 2,
        "share": 0.022,
-       "standing": "opposition"
+       "standing": "non_attached"
       },
       {
        "party": "Q1788070",
        "name": "United Democratic Movement",
        "seats": 1,
        "share": 0.011,
-       "standing": "opposition"
+       "standing": "non_attached"
       },
       {
        "party": "Q99263962",
        "name": "ActionSA",
        "seats": 1,
        "share": 0.011,
-       "standing": "opposition"
+       "standing": "non_attached"
       }
      ],
      "last_election": "2024-06-13",
@@ -102823,21 +102812,21 @@
      "selection": [
       "indirectly_elected"
      ],
-     "contestation": "competitive",
+     "contestation": "unknown",
      "composition": [
       {
        "party": "Q1910161",
        "name": "ZANU–PF",
        "seats": 33,
        "share": 0.3626,
-       "standing": "government"
+       "standing": "non_attached"
       },
       {
        "party": "Q110664645",
        "name": "Citizens Coalition For Change",
        "seats": 27,
        "share": 0.2967,
-       "standing": "opposition"
+       "standing": "non_attached"
       },
       {
        "party": null,
