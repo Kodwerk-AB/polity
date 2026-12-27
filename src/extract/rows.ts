@@ -47,7 +47,7 @@ const COUNT = /\(\s*(?:\[\[[^\]|]*\|)?\s*(?!\d{4}\s*(?:\]\])?\s*\))(\d[\d,]*)\s*
 
 /** A side of the chamber, which is a header however it is marked up. */
 const SIDE =
-  /^(?:the\s+)?(?:(?:governing|ruling|government|opposition|majority|minority|parliamentary)\b|cabinet\b|confidence\b|support(?:ed|ing)?\b|supply\b|backing\b|cross-?bench|neutral\b)|\b(?:cabinet|government|coalition government|opposition)$/i
+  /^(?:the\s+)?(?:(?:governing|ruling|government|opposition|majority|minority|parliamentary)\b|cabinet\b|confidence\b|support(?:ed|ing)?\b|supply\b|backing\b|cross-?bench|neutral\b)|(?<![-–])\b(?:cabinet|government|coalition government|opposition)$/i
 
 /** What an inline template prints, for the few that sit inside a row's name. */
 const printed = (template: string): string => {
@@ -289,5 +289,54 @@ export const attachDetail = (
       ...(group && !bloc.alliance ? { alliance: group.name } : {}),
       ...(members.length ? { members } : {}),
     }
+  })
+}
+
+const STATES_SIDE =
+  /\b(?:govern\w*|ruling|cabinet|coalition|opposition|majority|minority|confidence|supply|support\w*|backing|cross-?bench\w*)\b/i
+const OTHERS = /^others?\b/i
+
+/**
+ * Leave a bloc on a side only where the source put it on one.
+ *
+ * Asked for a standing, the model supplies one, and where the markup is a plain
+ * list it supplies what it believes. Serbia's two rival lists were both
+ * published as the government. A party with "Opposition" in its name says
+ * nothing about where it sits, so only lines that are not rows are read.
+ */
+export const onStatedSides = <Bloc extends ExtractedBloc>(
+  blocs: Bloc[],
+  text: string,
+  /** In a one-party state a plain list still says who governs. */
+  oneParty = false
+): Bloc[] => {
+  let stated = oneParty
+  let others = false
+  const sideless: SeatRow[] = []
+  for (const raw of text.split('\n')) {
+    // The infobox's own next fields follow the rows.
+    if (/^\s*\|\s*\w+\s*=/.test(raw)) continue
+    const { row } = readLine(raw)
+    if (row) {
+      if (others) sideless.push(row)
+      continue
+    }
+    // Tuvalu's two sides are legends, which `flatten` takes for decoration. A
+    // colour lookup is one, and names parties, so those still go.
+    const heading = flatten(
+      raw
+        .replace(/\{\{\s*party color\s*\|[^{}]*\}\}/gi, '')
+        .replace(/\{\{\s*legend\s*\|[^|{}]*\|/gi, '')
+    ).replace(/^[\s*:;#|]+/, '')
+    if (STATES_SIDE.test(heading)) {
+      stated = true
+      others = false
+    } else if (OTHERS.test(heading)) others = true
+  }
+  return blocs.map(bloc => {
+    if (!['government', 'backing', 'opposition'].includes(bloc.standing)) return bloc
+    const unplaced =
+      !stated || sideless.some(row => row.seats === bloc.seats && sameBloc(row, bloc))
+    return unplaced ? { ...bloc, standing: 'non_attached' } : bloc
   })
 }

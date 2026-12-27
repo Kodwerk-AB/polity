@@ -15,7 +15,7 @@ import { familiesOf } from './resolve/ideology'
 import { sameHuman } from './resolve/names'
 import { reconcileLeaders } from './resolve/reconcile'
 import { electionSince } from './extract/elections'
-import { attachDetail, type DetailedBloc, type SeatRow } from './extract/rows'
+import { attachDetail, onStatedSides, type DetailedBloc, type SeatRow } from './extract/rows'
 import { chamberSource } from './extract/source'
 import { governmentTypeLine, leaderLines } from './extract/leaders'
 import {
@@ -806,6 +806,11 @@ const buildCountry = async (
         })
         if (extraction?.legible) {
           blocs = attachDetail(extraction.blocs, source)
+          // Only where the rows were isolated: a whole infobox read as one
+          // text can state its sides in any field.
+          if (source.precise) {
+            blocs = onStatedSides(blocs, source.text, /^(?:one|dominant)_party_state$/.test(form))
+          }
           description = extraction.description
         }
         // Dates are worth keeping even from an illegible composition: a

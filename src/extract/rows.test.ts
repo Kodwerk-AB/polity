@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { attachDetail, separateDetail, seatRows } from './rows'
+import type { ExtractedBloc } from './model'
+import { attachDetail, onStatedSides, separateDetail, seatRows } from './rows'
 import { bulleted } from '../net/wiki'
 
 /** Live markup, December 2026, with the colour boxes left in. */
@@ -265,5 +266,57 @@ describe('separateDetail: a heading that only counts what is small', () => {
     const { text, details } = separateDetail(list('[[Some Alliance]] (17)'))
     expect(seatRows(text).map(row => row.name)).toEqual(['Big Party', 'Some Alliance'])
     expect(details).toHaveLength(1)
+  })
+})
+
+describe('onStatedSides', () => {
+  const bloc = (name: string, seats: number, standing = 'government') => ({ name, seats, standing }) as ExtractedBloc
+  const sides = (text: string, blocs: ExtractedBloc[]) =>
+    onStatedSides(blocs, text).map(row => row.standing)
+
+  it('takes no side where the source marks none', () => {
+    // Serbia: two rival lists were both published as the government.
+    const serbia = "* [[Student List|SL]] (140)\n* [[AV–SP]] (102)\n* '''National minorities:'''\n* [[VMSZ]] (2)"
+    expect(sides(serbia, [bloc('SL', 140), bloc('AV–SP', 102), bloc('VMSZ', 2)])).toEqual([
+      'non_attached',
+      'non_attached',
+      'non_attached',
+    ])
+  })
+
+  it('is not told a side by a party that has the word in its name', () => {
+    const sudan = "* [[SPLM]] (332)\n* [[SPLM-in-Opposition]] (128)"
+    expect(sides(sudan, [bloc('SPLM', 332), bloc('SPLM-in-Opposition', 128, 'opposition')])).toEqual([
+      'non_attached',
+      'non_attached',
+    ])
+  })
+
+  it('does not read "Others" as the opposition', () => {
+    const text = "'''Majority (74)'''\n: [[PNC]] (74)\n'''Minority (13)'''\n: [[MDP]] (13)\n'''Others (6)'''\n: [[MDA]] (6)"
+    expect(sides(text, [bloc('PNC', 74), bloc('MDP', 13, 'opposition'), bloc('MDA', 6, 'opposition')])).toEqual([
+      'government',
+      'opposition',
+      'non_attached',
+    ])
+  })
+
+  it('reads a side written as a legend', () => {
+    const tuvalu = "{{legend|#555555|'''[[Teo Ministry|Government]]''' (10)}}\n{{legend|#DCDCDC|'''Opposition''' (6)}}"
+    expect(sides(tuvalu, [bloc('Government', 10), bloc('Opposition', 6, 'opposition')])).toEqual([
+      'government',
+      'opposition',
+    ])
+  })
+
+  it('leaves the ruling party of a one-party state in government', () => {
+    expect(onStatedSides([bloc('CPV', 482)], '* [[CPV]] (482)', true)[0]!.standing).toBe('government')
+  })
+
+  it('keeps vacant seats and the speaker', () => {
+    expect(sides('* [[A]] (3)\n* Vacant (1)', [bloc('A', 3), bloc('Vacant', 1, 'vacant')])).toEqual([
+      'non_attached',
+      'vacant',
+    ])
   })
 })
