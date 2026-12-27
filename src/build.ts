@@ -12,6 +12,7 @@ import { chambersOf, type ChamberRef } from './resolve/chambers'
 import { executivePowerOf, formFromProse, governmentForm, leadersOf } from './resolve/leaders'
 import { democracyScore, FREE_ELECTION_SCORE, type DemocracyScore } from './resolve/democracy'
 import { familiesOf } from './resolve/ideology'
+import { sameHuman } from './resolve/names'
 import { electionSince } from './extract/elections'
 import { chamberSource } from './extract/source'
 import { governmentTypeLine, leaderLines } from './extract/leaders'
@@ -608,47 +609,6 @@ interface BuildResult {
  */
 const NOT_A_NAME =
   /^\s*$|\{\{|^<|^(current|the |incumbent|reigning|prime minister|president|monarch|king|queen|chancellor|premier|governor|vacant|tbd|none|unknown)\b|\b(monarch|of the united|of canada|unknown)\b/i
-
-/**
- * Fold a name for comparison: diacritics out, letters only.
- *
- * Transliterations differ by insertions as often as substitutions —
- * Toqaev/Tokayev, Déby/Deby — so names are compared on their letters with a
- * small edit budget rather than exactly.
- */
-const foldName = (value: string) =>
-  value
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/[^a-z ]/g, ' ')
-    .split(/\s+/)
-    .filter(Boolean)
-
-const nearlyEqual = (a: string, b: string): boolean => {
-  if (a === b || a.includes(b) || b.includes(a)) return true
-  if (Math.abs(a.length - b.length) > 3) return false
-  let previous = Array.from({ length: b.length + 1 }, (_, index) => index)
-  for (let i = 1; i <= a.length; i++) {
-    const row = [i]
-    for (let j = 1; j <= b.length; j++) {
-      row[j] = Math.min(
-        previous[j]! + 1,
-        row[j - 1]! + 1,
-        previous[j - 1]! + (a[i - 1] === b[j - 1] ? 0 : 1)
-      )
-    }
-    previous = row
-  }
-  return previous[b.length]! <= Math.max(2, Math.floor(Math.min(a.length, b.length) / 4))
-}
-
-const sameHuman = (a: string, b: string): boolean => {
-  const left = foldName(a)
-  const right = foldName(b)
-  if (!left.length || !right.length) return false
-  return left.some(word => right.some(other => nearlyEqual(word, other)))
-}
 
 /**
  * Put the article's name into the record.
