@@ -90,7 +90,8 @@ jobs:
           fi
           COUNTRIES=$(node -e "console.log(Object.keys(require('./data/polity.json').countries).length)")
           ERRORS=$(node -e "console.log(require('./data/issues.json').filter(i=>i.severity==='error').length)")
-          git commit -m "Rebuild: ${COUNTRIES} countries, ${ERRORS} errors"
+          WARNINGS=$(node -e "console.log(require('./data/issues.json').filter(i=>i.severity==='warning').length)")
+          git commit -m "Rebuild: ${COUNTRIES} countries, ${ERRORS} errors, ${WARNINGS} warnings"
           for attempt in 1 2 3; do
             if git push; then
               echo 'pushed=true' >> "$GITHUB_OUTPUT"

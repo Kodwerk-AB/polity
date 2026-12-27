@@ -29,6 +29,38 @@ export interface Issue {
   message: string
 }
 
+/** The offices a description can call somebody "former" in, by slot. */
+const TITLES = {
+  head_of_state:
+    '(?:president|monarch|king|queen|emperor|emir|sultan|grand duke|prince|princess|supreme leader|captain regent)',
+  head_of_government: '(?:prime minister|premier|chancellor|taoiseach|head of government)',
+} as const
+
+/**
+ * Whether somebody's own one-line description says they are out of office.
+ *
+ * Descriptions are edited by people who follow the person, so they often close
+ * a term before the country's statement does: Samoa's prime minister read
+ * "from 2021 to 2025" while still listed as serving. It is a reason to look,
+ * never evidence to act on.
+ *
+ * One open term outweighs any number of closed ones, and "former" only counts
+ * in front of the office they are listed under. A president may well be a
+ * former prime minister, or a former footballer.
+ */
+export const saysTheyLeft = (
+  description: string,
+  office: 'head_of_state' | 'head_of_government'
+): boolean => {
+  if (/\b(?:since|present|current(?:ly)?|incumbent)\b|\d{4}\s*[-–—]\s*(?!\s*\d)/i.test(description)) {
+    return false
+  }
+  return (
+    /\d{4}\s*(?:[-–—]|to|until)\s*\d{4}/i.test(description) ||
+    new RegExp(`\\bformer\\s+(?:[\\w-]+\\s+){0,2}${TITLES[office]}\\b`, 'i').test(description)
+  )
+}
+
 const QID = /^Q\d+$/
 
 export const validateDataset = (dataset: PolityDataset): Issue[] => {
@@ -39,6 +71,7 @@ export const validateDataset = (dataset: PolityDataset): Issue[] => {
   for (const [iso, polity] of Object.entries(dataset.countries)) {
     validateCountry(iso, polity, note)
   }
+  for (const { iso, reason } of dataset.omissions) note(iso, 'warning', `omitted: ${reason}`)
   return issues
 }
 
@@ -55,6 +88,25 @@ const validateCountry = (
   // is a gap in what we read: worth seeing, not worth losing the country over.
   if (!polity.head_of_state && !polity.vacant_offices?.includes('head_of_state')) {
     note(iso, 'warning', 'no head of state resolved')
+  }
+
+  for (const office of ['head_of_state', 'head_of_government'] as const) {
+    const holder = polity[office]
+    if (!holder) continue
+    const who = `${office.replace(/_/g, ' ')} ${holder.name}`
+    // Two different doubts: the first name is current, the second unconfirmed.
+    if (holder.superseded) {
+      note(
+        iso,
+        'warning',
+        holder.provenance.derivation === 'derived'
+          ? `${who} is named, though their own record has no office still open`
+          : `${who} comes from the article: the structured record names somebody else`
+      )
+    }
+    if (holder.description && saysTheyLeft(holder.description, office)) {
+      note(iso, 'warning', `${who} is described as having left: "${holder.description}"`)
+    }
   }
 
   // The null is load-bearing: it means one person holds both offices. A
@@ -105,14 +157,17 @@ const validateCountry = (
           where
         )
       }
-      // A nested list read at two levels lands near double the real size.
-      if (seated > chamber.seats_total * 1.5) {
-        note(iso, 'warning', `seated ${seated} is far above ${chamber.seats_total} — nested list read twice?`, where)
+      // Being flagged already is no reason to say nothing. `confidence` tells
+      // a consumer; this tells whoever maintains the data, and while the two
+      // were the same check 24 overfull chambers shipped as "0 errors".
+      if (seated > chamber.seats_total) {
+        note(iso, 'warning', `seats ${seated} members in a chamber of ${chamber.seats_total}`, where)
       }
     }
 
-    if (!chamber.composition.length && chamber.confidence !== 'flagged') {
-      note(iso, 'error', 'empty composition without being flagged', where)
+    if (!chamber.composition.length) {
+      if (chamber.confidence === 'flagged') note(iso, 'warning', 'no composition', where)
+      else note(iso, 'error', 'empty composition without being flagged', where)
     }
 
     for (const row of chamber.composition) {
