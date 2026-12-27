@@ -464,6 +464,36 @@ describe('personName', () => {
     expect(personName(person('Edeupa Yerimin', 'Russell Dlamini'))).toBe('Russell Dlamini')
   })
 
+  it('refuses a label that says something about the person', () => {
+    // Published in December 2026. It shares two words with the title, so the
+    // shared-word test passed it.
+    expect(personName(person('Mojtaba Khamenei is dead', 'Mojtaba Khamenei'))).toBe(
+      'Mojtaba Khamenei'
+    )
+    expect(personName(person('Mojtaba Khamenei Is Dead', 'Mojtaba Khamenei'))).toBe(
+      'Mojtaba Khamenei'
+    )
+    expect(personName(person('the idiot Narendra Modi', 'Narendra Modi'))).toBe('Narendra Modi')
+    expect(personName(person('Emmanuel Macron!!!', 'Emmanuel Macron'))).toBe('Emmanuel Macron')
+  })
+
+  it('keeps longer names, epithets and lowercase particles', () => {
+    for (const [label, title] of [
+      ['Salman bin Abdulaziz Al Saud', 'Salman of Saudi Arabia'],
+      ['Luiz Inácio Lula da Silva', 'Lula da Silva'],
+      ['Mahamat Idriss Déby Itno', 'Mahamat Déby'],
+      ['Charles III of the United Kingdom', 'Charles III'],
+      ['Philip "Brave" Davis', 'Philip Davis (Bahamian politician)'],
+      ['Salman bin Hamad, Crown Prince of Bahrain', 'Salman bin Hamad Al Khalifa'],
+      ['Mohamed Ould Ghazouani', 'Mohamed Ould Cheikh El Ghazouani'],
+      ['Abdul Hamid al-Dbeibah', 'Abdul Hamid Dbeibeh'],
+      ['Gaston Browne', 'Gaston Browne'],
+      ['Fatafehi Fakafānua, 8th Lord Fakafānua', 'Fatafehi Fakafānua'],
+    ]) {
+      expect(personName(person(label, title)), label).toBe(label)
+    }
+  })
+
   it('completes a name cut off on a connecting particle', () => {
     // Qatar's emir read "Tamim bin Hamad Al" — the particle is meaningless in
     // final position, so this cannot fire on a complete name.

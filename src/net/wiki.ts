@@ -1,4 +1,5 @@
 import { IMAGE_RESTRICTIONS, type ImageRestriction } from '../types/enums'
+import { nameWords, PARTICLES, sameWord } from '../resolve/names'
 import { cacheRead, cacheWrite } from './cache'
 
 /**
@@ -233,6 +234,40 @@ const nameTokens = (value: string): string[] =>
     .split(/\s+/)
     .filter(token => token.length > 2)
 
+/** Words that make a sentence about somebody and belong in nobody's name. */
+const SENTENCE = new Set([
+  'is', 'was', 'are', 'were', 'be', 'been', 'has', 'have', 'had', 'will', 'not',
+  'a', 'an', 'his', 'her', 'who', 'this', 'that', 'dead', 'died', 'killed', 'rip',
+])
+
+/** Lowercase connectives beyond the shared particles, seen in real labels. */
+const CONNECTIVES = new Set([...PARTICLES, 'af', 'av', 'te', 'zum', 'und', 'abu', 'ou', 'i', 'in'])
+
+/**
+ * Whether a label adds ordinary words to the article title.
+ *
+ * "Mojtaba Khamenei is dead" shares two words with "Mojtaba Khamenei" and was
+ * published. What the label ADDS is the evidence: names are capitalised, so an
+ * added word in lowercase that is no particle, or one that only occurs in
+ * sentences, or stray punctuation, is somebody writing about the person.
+ * Added NAMES are ordinary — "Luiz Inácio Lula da Silva" against "Lula".
+ */
+const addsProse = (label: string, title: string): boolean => {
+  // "8th Lord Fakafānua" is a title; any other digit is not part of a name.
+  const odd = (value: string) =>
+    /[!?<>{}[\]@#=*]|\d/.test(value.replace(/\b\d+(?:st|nd|rd|th)\b/gi, ''))
+  if (odd(label) && !odd(title)) return true
+  const known = nameWords(title)
+  return label
+    .split(/[\s-]+/)
+    .flatMap(raw => nameWords(raw).map(word => ({ raw, word })))
+    .filter(({ word }) => !known.some(other => sameWord(word, other)))
+    .some(
+      ({ raw, word }) =>
+        SENTENCE.has(word) || (/^\p{Ll}/u.test(raw) && !CONNECTIVES.has(word))
+    )
+}
+
 /**
  * A person's name, with the article title as a check on a vandalised label.
  *
@@ -267,6 +302,7 @@ export const personName = (entity: WikidataEntity | undefined): string | undefin
   // "Thani". The particle is meaningless in final position, so this cannot fire
   // on a complete name.
   if (/\s(?:al|el|bin|bint|ibn|de|del|van|von|ben)$/i.test(label.trim())) return title
+  if (addsProse(label, title)) return title
   const shared = nameTokens(label).some(token => nameTokens(title).includes(token))
   return shared ? label : title
 }
