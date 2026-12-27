@@ -206,21 +206,22 @@ the licence and a `non_free` flag. Each consumer applies its own policy.
 
 ### Fetch it
 
-Four endpoints, all CORS-enabled, no key and no rate limit.
+Four endpoints, all CORS-enabled, no key and no rate limit. The same four exist
+under `/v1/`; see *Version it* for the difference.
 
 | What you want | URL | Size |
 | --- | --- | --- |
-| One country | `https://kodwerk-ab.github.io/polity/v1/countries/SE.json` | ~7 KB |
-| The country list | `https://kodwerk-ab.github.io/polity/v1/index.json` | 24 KB |
-| Everything | `https://kodwerk-ab.github.io/polity/v1/polity.json` | 2.4 MB |
-| The schema | `https://kodwerk-ab.github.io/polity/v1/openapi.json` | 90 KB |
+| One country | `https://kodwerk-ab.github.io/polity/v2/countries/SE.json` | ~7 KB |
+| The country list | `https://kodwerk-ab.github.io/polity/v2/index.json` | 24 KB |
+| Everything | `https://kodwerk-ab.github.io/polity/v2/polity.json` | 2.4 MB |
+| The schema | `https://kodwerk-ab.github.io/polity/v2/openapi.json` | 90 KB |
 
 ```bash
-curl -s https://kodwerk-ab.github.io/polity/v1/countries/SE.json | jq '.chambers[0].composition'
+curl -s https://kodwerk-ab.github.io/polity/v2/countries/SE.json | jq '.chambers[0].composition'
 ```
 
 ```js
-const sweden = await fetch('https://kodwerk-ab.github.io/polity/v1/countries/SE.json')
+const sweden = await fetch('https://kodwerk-ab.github.io/polity/v2/countries/SE.json')
   .then(response => response.json())
 ```
 
@@ -233,7 +234,7 @@ without fetching a single country.
 The raw GitHub URL also works and is the one that survives a Pages outage:
 
 ```bash
-curl -s https://raw.githubusercontent.com/Kodwerk-AB/polity/main/data/polity.json
+curl -s https://raw.githubusercontent.com/Kodwerk-AB/polity/main/data/polity.v2.json
 ```
 
 It serves `content-type: text/plain`, so a browser needs an explicit
@@ -241,15 +242,25 @@ It serves `content-type: text/plain`, so a browser needs an explicit
 
 ### Version it
 
-`/v1/` is the schema major version, and the shape under it will not break. A
-change that removes a field or narrows an enum arrives at `/v2/` with `/v1/`
-still served. `schema_version` inside the file is the precise semver, and
-`generated_at` is when the build ran.
+The path is the schema major version, and the shape under it will not break. A
+change that removes a field, narrows an enum or lets a required value be absent
+arrives at the next one, with the old one still served. `schema_version` inside
+the file is the precise semver, and `generated_at` is when the build ran.
 
-**1.1.0** adds `vacant_offices`, `legislature`, `co_holders` and
-`composition[].members`, and is stricter to read in two places. `head_of_state`
-can be `null`, and `person.qid` can be missing, where the article names a leader
-Wikidata has no item for. No field was removed.
+**`/v2/` is current.** Three things can be absent there that `/v1/` promises:
+
+| | `/v2/` | `/v1/` |
+| --- | --- | --- |
+| `head_of_state` when the office is vacant | `null` | the country is in `omissions` |
+| a leader's `person.qid` when Wikidata has no item | missing | the country is in `omissions`, or `head_of_government` is `null` where the president governs |
+| `chambers` when no legislature could be resolved | empty | the country is in `omissions` |
+
+Everything else is the same in both, from the same build. `vacant_offices`,
+`legislature`, `co_holders` and `composition[].members` were added to each.
+Omitting a country is what `/v1/` always did with one it could not describe. A
+consumer that wants every country reads `/v2/`.
+
+In the repository `data/polity.json` is v1 and `data/polity.v2.json` is v2.
 
 **Pin what you rely on.** The dataset is rebuilt weekly and a composition
 changes whenever a parliament does, so treat every value as current-at-a-date:
@@ -262,9 +273,9 @@ changes whenever a parliament does, so treat every value as current-at-a-date:
 bun install
 bun run build            # full rebuild (cached; near-free after the first)
 bun run build SV NO KP   # a few countries, into data/sample.json
-bun run build:schema     # regenerate schema/openapi.json from the types
+bun run build:schema     # regenerate both schemas from the types
 bun run build:site       # emit the per-country split into site/
-bun run validate         # check data/polity.json against the schema
+bun run validate         # check both datasets against their schemas
 bun run test             # unit tests
 bun run check            # typecheck, test, schema, validate — all of it
 ```

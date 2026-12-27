@@ -1,4 +1,5 @@
 import { writeFileSync, mkdirSync } from 'node:fs'
+import { V1_SCHEMA_VERSION } from '../src/publish/v1'
 import {
   AUTHORITIES,
   BLOC_KINDS,
@@ -455,11 +456,46 @@ const polity = {
   },
 } as const
 
-const spec = {
+/**
+ * What /v1/ promised: a head of state with a Q-id, and at least one chamber.
+ * `src/publish/v1.ts` makes the data fit; this is what it is checked against.
+ */
+const officeHolderV1 = {
+  ...officeHolder,
+  properties: { ...officeHolder.properties, person: entity },
+}
+const polityV1 = {
+  ...polity,
+  properties: {
+    ...polity.properties,
+    head_of_state: officeHolderV1,
+    head_of_government: {
+      ...polity.properties.head_of_government,
+      oneOf: [officeHolderV1, { type: 'null' }],
+    },
+    chambers: {
+      ...polity.properties.chambers,
+      minItems: 1,
+      description:
+        'One entry for unicameral, two for bicameral. The shape never changes, so a consumer writes one code path. Pick by role, never by index.',
+    },
+    legislature: {
+      ...polity.properties.legislature,
+      description:
+        'Present only when no legislature is sitting: it was dissolved and nothing has been elected since. `chambers` holds what the country had.',
+      properties: {
+        ...polity.properties.legislature.properties,
+        state: { type: 'string', enum: ['suspended'] },
+      },
+    },
+  },
+}
+
+const specFor = (version: string, officeHolder: object, polity: object) => ({
   openapi: '3.1.0',
   info: {
     title: 'polity',
-    version: '1.1.0',
+    version,
     description:
       "Every country's government, parliament and parties — as structured, typed, verifiable data. Generated from Wikidata and Wikipedia, rebuilt on a schedule, published as static JSON.",
     license: { name: 'ODbL-1.0', url: 'https://opendatacommons.org/licenses/odbl/1-0/' },
@@ -510,7 +546,7 @@ const spec = {
       },
     },
   },
-}
+})
 
 mkdirSync('schema', { recursive: true })
 /**
@@ -537,8 +573,13 @@ const sealed = (node: unknown): unknown => {
   return copy
 }
 
-writeFileSync('schema/openapi.json', `${JSON.stringify(sealed(spec), null, 2)}\n`)
-console.log(
-  `wrote schema/openapi.json — ${Object.keys(spec.components.schemas).length} schemas, ` +
-    `${[STANDINGS, CHAMBER_ROLES, CONTESTATION, GOVERNMENT_FORMS, SPECTRUM_BANDS, BLOC_KINDS, CONFIDENCE, DERIVATIONS, SOURCE_KINDS, SELECTION_METHODS, REPRESENTATION, AUTHORITIES, MANDATE_STATES, IMAGE_HOSTS, IMAGE_RESTRICTIONS, IDEOLOGY_FAMILIES, RECOGNITION, EXECUTIVE_POWERS].reduce((total, list) => total + list.length, 0)} enum values`
-)
+const enumValues = [STANDINGS, CHAMBER_ROLES, CONTESTATION, GOVERNMENT_FORMS, SPECTRUM_BANDS, BLOC_KINDS, CONFIDENCE, DERIVATIONS, SOURCE_KINDS, SELECTION_METHODS, REPRESENTATION, AUTHORITIES, MANDATE_STATES, IMAGE_HOSTS, IMAGE_RESTRICTIONS, IDEOLOGY_FAMILIES, RECOGNITION, EXECUTIVE_POWERS].reduce((total, list) => total + list.length, 0)
+for (const [path, spec] of [
+  ['schema/openapi.json', specFor(V1_SCHEMA_VERSION, officeHolderV1, polityV1)],
+  ['schema/openapi.v2.json', specFor('2.0.0', officeHolder, polity)],
+] as const) {
+  writeFileSync(path, `${JSON.stringify(sealed(spec), null, 2)}\n`)
+  console.log(
+    `wrote ${path} — ${Object.keys(spec.components.schemas).length} schemas, ${enumValues} enum values`
+  )
+}

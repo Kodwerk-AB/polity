@@ -163,7 +163,9 @@
         "properties": {
           "person": {
             "type": "object",
-            "required": [],
+            "required": [
+              "qid"
+            ],
             "properties": {
               "qid": {
                 "type": "string",
@@ -175,7 +177,6 @@
                 "description": "English label. May be absent."
               }
             },
-            "description": "qid is absent when the name was read from an article that links no identifiable person. It is never the predecessor's.",
             "additionalProperties": false
           },
           "name": {
@@ -1324,81 +1325,104 @@
             }
           },
           "head_of_state": {
-            "oneOf": [
-              {
+            "type": "object",
+            "required": [
+              "person",
+              "name",
+              "party",
+              "represents",
+              "provenance"
+            ],
+            "properties": {
+              "person": {
                 "type": "object",
                 "required": [
-                  "person",
-                  "name",
-                  "party",
-                  "represents",
-                  "provenance"
+                  "qid"
                 ],
                 "properties": {
-                  "person": {
-                    "type": "object",
-                    "required": [],
-                    "properties": {
-                      "qid": {
-                        "type": "string",
-                        "pattern": "^Q[0-9]+$",
-                        "description": "Wikidata entity id."
-                      },
-                      "label": {
-                        "type": "string",
-                        "description": "English label. May be absent."
-                      }
+                  "qid": {
+                    "type": "string",
+                    "pattern": "^Q[0-9]+$",
+                    "description": "Wikidata entity id."
+                  },
+                  "label": {
+                    "type": "string",
+                    "description": "English label. May be absent."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "name": {
+                "type": "string"
+              },
+              "superseded": {
+                "type": "boolean",
+                "description": "The name came from the country's article because the structured record named somebody who has left. The name is current; the dates, portrait and party that would describe them are absent, because those belonged to the previous holder."
+              },
+              "contested_by": {
+                "type": "array",
+                "description": "Rival claimants to this office, with the authority they claim it under.",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "name"
+                  ],
+                  "properties": {
+                    "name": {
+                      "type": "string"
                     },
-                    "description": "qid is absent when the name was read from an article that links no identifiable person. It is never the predecessor's.",
-                    "additionalProperties": false
-                  },
-                  "name": {
-                    "type": "string"
-                  },
-                  "superseded": {
-                    "type": "boolean",
-                    "description": "The name came from the country's article because the structured record named somebody who has left. The name is current; the dates, portrait and party that would describe them are absent, because those belonged to the previous holder."
-                  },
-                  "contested_by": {
-                    "type": "array",
-                    "description": "Rival claimants to this office, with the authority they claim it under.",
-                    "items": {
-                      "type": "object",
-                      "required": [
-                        "name"
-                      ],
-                      "properties": {
-                        "name": {
-                          "type": "string"
-                        },
-                        "authority": {
-                          "type": "string"
-                        }
-                      },
-                      "additionalProperties": false
+                    "authority": {
+                      "type": "string"
                     }
                   },
-                  "co_holders": {
-                    "type": "array",
-                    "description": "Others who hold this same office equally — San Marino's second captain regent, Andorra's other co-prince. This record describes the first holder the source lists; the order carries no rank. Never a deputy, and never a rival (see contested_by).",
-                    "items": {
-                      "type": "object",
-                      "required": [
-                        "name"
-                      ],
-                      "properties": {
-                        "name": {
-                          "type": "string"
-                        },
-                        "qid": {
-                          "type": "string",
-                          "pattern": "^Q[0-9]+$"
-                        }
-                      },
-                      "additionalProperties": false
+                  "additionalProperties": false
+                }
+              },
+              "co_holders": {
+                "type": "array",
+                "description": "Others who hold this same office equally — San Marino's second captain regent, Andorra's other co-prince. This record describes the first holder the source lists; the order carries no rank. Never a deputy, and never a rival (see contested_by).",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "name"
+                  ],
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "qid": {
+                      "type": "string",
+                      "pattern": "^Q[0-9]+$"
                     }
                   },
-                  "office": {
+                  "additionalProperties": false
+                }
+              },
+              "office": {
+                "type": "object",
+                "required": [
+                  "qid"
+                ],
+                "properties": {
+                  "qid": {
+                    "type": "string",
+                    "pattern": "^Q[0-9]+$",
+                    "description": "Wikidata entity id."
+                  },
+                  "label": {
+                    "type": "string",
+                    "description": "English label. May be absent."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "office_local": {
+                "type": "string",
+                "description": "The office in its own language — Bundeskanzler, Statsminister, Taoiseach. Frequently the only name anyone in the country says."
+              },
+              "party": {
+                "oneOf": [
+                  {
                     "type": "object",
                     "required": [
                       "qid"
@@ -1416,169 +1440,139 @@
                     },
                     "additionalProperties": false
                   },
-                  "office_local": {
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Null when genuinely independent — several heads of state suspend party membership."
+              },
+              "since": {
+                "type": "string",
+                "format": "date",
+                "description": "Day precision, or absent. Never padded."
+              },
+              "born_year": {
+                "type": "integer",
+                "minimum": 1900,
+                "maximum": 2100
+              },
+              "description": {
+                "type": "string",
+                "description": "Wikidata's own one-line gloss on the person. Free text maintained by anyone — a description, not a claim this dataset makes, and nothing here is derived from it."
+              },
+              "portrait": {
+                "type": "object",
+                "required": [
+                  "file",
+                  "url",
+                  "host",
+                  "non_free"
+                ],
+                "description": "A pointer to an image, never a re-hosted copy. The licence facts travel with it so each consumer applies its own policy.",
+                "properties": {
+                  "file": {
                     "type": "string",
-                    "description": "The office in its own language — Bundeskanzler, Statsminister, Taoiseach. Frequently the only name anyone in the country says."
+                    "description": "Commons/Wikipedia filename, without the File: prefix."
                   },
-                  "party": {
-                    "oneOf": [
-                      {
-                        "type": "object",
-                        "required": [
-                          "qid"
-                        ],
-                        "properties": {
-                          "qid": {
-                            "type": "string",
-                            "pattern": "^Q[0-9]+$",
-                            "description": "Wikidata entity id."
-                          },
-                          "label": {
-                            "type": "string",
-                            "description": "English label. May be absent."
-                          }
-                        },
-                        "additionalProperties": false
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ],
-                    "description": "Null when genuinely independent — several heads of state suspend party membership."
-                  },
-                  "since": {
+                  "url": {
                     "type": "string",
-                    "format": "date",
-                    "description": "Day precision, or absent. Never padded."
+                    "format": "uri",
+                    "description": "Special:FilePath URL. Serves CORS `*`."
                   },
-                  "born_year": {
-                    "type": "integer",
-                    "minimum": 1900,
-                    "maximum": 2100
-                  },
-                  "description": {
-                    "type": "string",
-                    "description": "Wikidata's own one-line gloss on the person. Free text maintained by anyone — a description, not a claim this dataset makes, and nothing here is derived from it."
-                  },
-                  "portrait": {
-                    "type": "object",
-                    "required": [
-                      "file",
-                      "url",
-                      "host",
-                      "non_free"
-                    ],
-                    "description": "A pointer to an image, never a re-hosted copy. The licence facts travel with it so each consumer applies its own policy.",
-                    "properties": {
-                      "file": {
-                        "type": "string",
-                        "description": "Commons/Wikipedia filename, without the File: prefix."
-                      },
-                      "url": {
-                        "type": "string",
-                        "format": "uri",
-                        "description": "Special:FilePath URL. Serves CORS `*`."
-                      },
-                      "host": {
-                        "type": "string",
-                        "enum": [
-                          "commons",
-                          "wikipedia"
-                        ]
-                      },
-                      "license": {
-                        "type": "string",
-                        "description": "Folded to one name per licence: \"Public domain\", \"CC0\", \"CC BY-SA 4.0\", \"Fair use\". Versions are kept apart because their terms differ; jurisdiction ports and alternate spellings are not."
-                      },
-                      "non_free": {
-                        "type": "boolean",
-                        "description": "The host serves it under fair use, not a licence grant."
-                      },
-                      "restrictions": {
-                        "type": "array",
-                        "items": {
-                          "type": "string",
-                          "enum": [
-                            "communist",
-                            "insignia",
-                            "trademarked"
-                          ]
-                        },
-                        "description": "Re-use limits beyond the licence. A file can be freely licensed and still constrained — a party logo is usually a trademark, and several countries restrict communist insignia. Commons joins these with a pipe; this is the split, sorted list."
-                      },
-                      "credit": {
-                        "type": "string"
-                      }
-                    },
-                    "additionalProperties": false
-                  },
-                  "represents": {
+                  "host": {
                     "type": "string",
                     "enum": [
-                      "political",
-                      "ceremonial"
-                    ],
-                    "description": "Whether this office speaks politically or ceremonially for the state."
+                      "commons",
+                      "wikipedia"
+                    ]
                   },
-                  "provenance": {
-                    "type": "object",
-                    "required": [
-                      "kind",
-                      "derivation",
-                      "retrieved_at"
-                    ],
-                    "properties": {
-                      "kind": {
-                        "type": "string",
-                        "enum": [
-                          "wikidata",
-                          "wikipedia",
-                          "ipu",
-                          "manual"
-                        ],
-                        "description": "Which source the value came from."
-                      },
-                      "derivation": {
-                        "type": "string",
-                        "enum": [
-                          "structured",
-                          "parsed",
-                          "extracted",
-                          "derived",
-                          "manual"
-                        ],
-                        "description": "How much interpretation stands between the source and the field. `extracted` means a language model read it from prose or markup and the result was checked by arithmetic."
-                      },
-                      "qid": {
-                        "type": "string",
-                        "pattern": "^Q[0-9]+$"
-                      },
-                      "article": {
-                        "type": "string"
-                      },
-                      "revid": {
-                        "minimum": 1,
-                        "type": "integer",
-                        "description": "The exact Wikipedia revision read. The audit trail — a disagreement can be settled by fetching it."
-                      },
-                      "retrieved_at": {
-                        "type": "string",
-                        "format": "date"
-                      },
-                      "model": {
-                        "type": "string"
-                      }
+                  "license": {
+                    "type": "string",
+                    "description": "Folded to one name per licence: \"Public domain\", \"CC0\", \"CC BY-SA 4.0\", \"Fair use\". Versions are kept apart because their terms differ; jurisdiction ports and alternate spellings are not."
+                  },
+                  "non_free": {
+                    "type": "boolean",
+                    "description": "The host serves it under fair use, not a licence grant."
+                  },
+                  "restrictions": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "communist",
+                        "insignia",
+                        "trademarked"
+                      ]
                     },
-                    "additionalProperties": false
+                    "description": "Re-use limits beyond the licence. A file can be freely licensed and still constrained — a party logo is usually a trademark, and several countries restrict communist insignia. Commons joins these with a pipe; this is the split, sorted list."
+                  },
+                  "credit": {
+                    "type": "string"
                   }
                 },
                 "additionalProperties": false
               },
-              {
-                "type": "null"
+              "represents": {
+                "type": "string",
+                "enum": [
+                  "political",
+                  "ceremonial"
+                ],
+                "description": "Whether this office speaks politically or ceremonially for the state."
+              },
+              "provenance": {
+                "type": "object",
+                "required": [
+                  "kind",
+                  "derivation",
+                  "retrieved_at"
+                ],
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "wikidata",
+                      "wikipedia",
+                      "ipu",
+                      "manual"
+                    ],
+                    "description": "Which source the value came from."
+                  },
+                  "derivation": {
+                    "type": "string",
+                    "enum": [
+                      "structured",
+                      "parsed",
+                      "extracted",
+                      "derived",
+                      "manual"
+                    ],
+                    "description": "How much interpretation stands between the source and the field. `extracted` means a language model read it from prose or markup and the result was checked by arithmetic."
+                  },
+                  "qid": {
+                    "type": "string",
+                    "pattern": "^Q[0-9]+$"
+                  },
+                  "article": {
+                    "type": "string"
+                  },
+                  "revid": {
+                    "minimum": 1,
+                    "type": "integer",
+                    "description": "The exact Wikipedia revision read. The audit trail — a disagreement can be settled by fetching it."
+                  },
+                  "retrieved_at": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "model": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
               }
-            ],
-            "description": "Null when nobody holds the office (listed in vacant_offices) or, rarely, when nobody could be resolved (not listed there)."
+            },
+            "additionalProperties": false
           },
           "vacant_offices": {
             "type": "array",
@@ -1605,7 +1599,9 @@
                 "properties": {
                   "person": {
                     "type": "object",
-                    "required": [],
+                    "required": [
+                      "qid"
+                    ],
                     "properties": {
                       "qid": {
                         "type": "string",
@@ -1617,7 +1613,6 @@
                         "description": "English label. May be absent."
                       }
                     },
-                    "description": "qid is absent when the name was read from an article that links no identifiable person. It is never the predecessor's.",
                     "additionalProperties": false
                   },
                   "name": {
@@ -2446,20 +2441,20 @@
               },
               "additionalProperties": false
             },
-            "description": "One entry for unicameral, two for bicameral. The shape never changes, so a consumer writes one code path. Pick by role, never by index. Empty only where `legislature.state` is `unresolved`."
+            "description": "One entry for unicameral, two for bicameral. The shape never changes, so a consumer writes one code path. Pick by role, never by index.",
+            "minItems": 1
           },
           "legislature": {
             "type": "object",
             "required": [
               "state"
             ],
-            "description": "Present only when no legislature is sitting. `suspended`: dissolved with nothing elected since, and `chambers` holds what the country had. `unresolved`: the source names no legislature and `chambers` is EMPTY, which does not mean the country has none.",
+            "description": "Present only when no legislature is sitting: it was dissolved and nothing has been elected since. `chambers` holds what the country had.",
             "properties": {
               "state": {
                 "type": "string",
                 "enum": [
-                  "suspended",
-                  "unresolved"
+                  "suspended"
                 ]
               },
               "ended": {
@@ -2817,81 +2812,104 @@
                   }
                 },
                 "head_of_state": {
-                  "oneOf": [
-                    {
+                  "type": "object",
+                  "required": [
+                    "person",
+                    "name",
+                    "party",
+                    "represents",
+                    "provenance"
+                  ],
+                  "properties": {
+                    "person": {
                       "type": "object",
                       "required": [
-                        "person",
-                        "name",
-                        "party",
-                        "represents",
-                        "provenance"
+                        "qid"
                       ],
                       "properties": {
-                        "person": {
-                          "type": "object",
-                          "required": [],
-                          "properties": {
-                            "qid": {
-                              "type": "string",
-                              "pattern": "^Q[0-9]+$",
-                              "description": "Wikidata entity id."
-                            },
-                            "label": {
-                              "type": "string",
-                              "description": "English label. May be absent."
-                            }
+                        "qid": {
+                          "type": "string",
+                          "pattern": "^Q[0-9]+$",
+                          "description": "Wikidata entity id."
+                        },
+                        "label": {
+                          "type": "string",
+                          "description": "English label. May be absent."
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "superseded": {
+                      "type": "boolean",
+                      "description": "The name came from the country's article because the structured record named somebody who has left. The name is current; the dates, portrait and party that would describe them are absent, because those belonged to the previous holder."
+                    },
+                    "contested_by": {
+                      "type": "array",
+                      "description": "Rival claimants to this office, with the authority they claim it under.",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "name"
+                        ],
+                        "properties": {
+                          "name": {
+                            "type": "string"
                           },
-                          "description": "qid is absent when the name was read from an article that links no identifiable person. It is never the predecessor's.",
-                          "additionalProperties": false
-                        },
-                        "name": {
-                          "type": "string"
-                        },
-                        "superseded": {
-                          "type": "boolean",
-                          "description": "The name came from the country's article because the structured record named somebody who has left. The name is current; the dates, portrait and party that would describe them are absent, because those belonged to the previous holder."
-                        },
-                        "contested_by": {
-                          "type": "array",
-                          "description": "Rival claimants to this office, with the authority they claim it under.",
-                          "items": {
-                            "type": "object",
-                            "required": [
-                              "name"
-                            ],
-                            "properties": {
-                              "name": {
-                                "type": "string"
-                              },
-                              "authority": {
-                                "type": "string"
-                              }
-                            },
-                            "additionalProperties": false
+                          "authority": {
+                            "type": "string"
                           }
                         },
-                        "co_holders": {
-                          "type": "array",
-                          "description": "Others who hold this same office equally — San Marino's second captain regent, Andorra's other co-prince. This record describes the first holder the source lists; the order carries no rank. Never a deputy, and never a rival (see contested_by).",
-                          "items": {
-                            "type": "object",
-                            "required": [
-                              "name"
-                            ],
-                            "properties": {
-                              "name": {
-                                "type": "string"
-                              },
-                              "qid": {
-                                "type": "string",
-                                "pattern": "^Q[0-9]+$"
-                              }
-                            },
-                            "additionalProperties": false
+                        "additionalProperties": false
+                      }
+                    },
+                    "co_holders": {
+                      "type": "array",
+                      "description": "Others who hold this same office equally — San Marino's second captain regent, Andorra's other co-prince. This record describes the first holder the source lists; the order carries no rank. Never a deputy, and never a rival (see contested_by).",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "name"
+                        ],
+                        "properties": {
+                          "name": {
+                            "type": "string"
+                          },
+                          "qid": {
+                            "type": "string",
+                            "pattern": "^Q[0-9]+$"
                           }
                         },
-                        "office": {
+                        "additionalProperties": false
+                      }
+                    },
+                    "office": {
+                      "type": "object",
+                      "required": [
+                        "qid"
+                      ],
+                      "properties": {
+                        "qid": {
+                          "type": "string",
+                          "pattern": "^Q[0-9]+$",
+                          "description": "Wikidata entity id."
+                        },
+                        "label": {
+                          "type": "string",
+                          "description": "English label. May be absent."
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    "office_local": {
+                      "type": "string",
+                      "description": "The office in its own language — Bundeskanzler, Statsminister, Taoiseach. Frequently the only name anyone in the country says."
+                    },
+                    "party": {
+                      "oneOf": [
+                        {
                           "type": "object",
                           "required": [
                             "qid"
@@ -2909,169 +2927,139 @@
                           },
                           "additionalProperties": false
                         },
-                        "office_local": {
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "Null when genuinely independent — several heads of state suspend party membership."
+                    },
+                    "since": {
+                      "type": "string",
+                      "format": "date",
+                      "description": "Day precision, or absent. Never padded."
+                    },
+                    "born_year": {
+                      "type": "integer",
+                      "minimum": 1900,
+                      "maximum": 2100
+                    },
+                    "description": {
+                      "type": "string",
+                      "description": "Wikidata's own one-line gloss on the person. Free text maintained by anyone — a description, not a claim this dataset makes, and nothing here is derived from it."
+                    },
+                    "portrait": {
+                      "type": "object",
+                      "required": [
+                        "file",
+                        "url",
+                        "host",
+                        "non_free"
+                      ],
+                      "description": "A pointer to an image, never a re-hosted copy. The licence facts travel with it so each consumer applies its own policy.",
+                      "properties": {
+                        "file": {
                           "type": "string",
-                          "description": "The office in its own language — Bundeskanzler, Statsminister, Taoiseach. Frequently the only name anyone in the country says."
+                          "description": "Commons/Wikipedia filename, without the File: prefix."
                         },
-                        "party": {
-                          "oneOf": [
-                            {
-                              "type": "object",
-                              "required": [
-                                "qid"
-                              ],
-                              "properties": {
-                                "qid": {
-                                  "type": "string",
-                                  "pattern": "^Q[0-9]+$",
-                                  "description": "Wikidata entity id."
-                                },
-                                "label": {
-                                  "type": "string",
-                                  "description": "English label. May be absent."
-                                }
-                              },
-                              "additionalProperties": false
-                            },
-                            {
-                              "type": "null"
-                            }
-                          ],
-                          "description": "Null when genuinely independent — several heads of state suspend party membership."
-                        },
-                        "since": {
+                        "url": {
                           "type": "string",
-                          "format": "date",
-                          "description": "Day precision, or absent. Never padded."
+                          "format": "uri",
+                          "description": "Special:FilePath URL. Serves CORS `*`."
                         },
-                        "born_year": {
-                          "type": "integer",
-                          "minimum": 1900,
-                          "maximum": 2100
-                        },
-                        "description": {
-                          "type": "string",
-                          "description": "Wikidata's own one-line gloss on the person. Free text maintained by anyone — a description, not a claim this dataset makes, and nothing here is derived from it."
-                        },
-                        "portrait": {
-                          "type": "object",
-                          "required": [
-                            "file",
-                            "url",
-                            "host",
-                            "non_free"
-                          ],
-                          "description": "A pointer to an image, never a re-hosted copy. The licence facts travel with it so each consumer applies its own policy.",
-                          "properties": {
-                            "file": {
-                              "type": "string",
-                              "description": "Commons/Wikipedia filename, without the File: prefix."
-                            },
-                            "url": {
-                              "type": "string",
-                              "format": "uri",
-                              "description": "Special:FilePath URL. Serves CORS `*`."
-                            },
-                            "host": {
-                              "type": "string",
-                              "enum": [
-                                "commons",
-                                "wikipedia"
-                              ]
-                            },
-                            "license": {
-                              "type": "string",
-                              "description": "Folded to one name per licence: \"Public domain\", \"CC0\", \"CC BY-SA 4.0\", \"Fair use\". Versions are kept apart because their terms differ; jurisdiction ports and alternate spellings are not."
-                            },
-                            "non_free": {
-                              "type": "boolean",
-                              "description": "The host serves it under fair use, not a licence grant."
-                            },
-                            "restrictions": {
-                              "type": "array",
-                              "items": {
-                                "type": "string",
-                                "enum": [
-                                  "communist",
-                                  "insignia",
-                                  "trademarked"
-                                ]
-                              },
-                              "description": "Re-use limits beyond the licence. A file can be freely licensed and still constrained — a party logo is usually a trademark, and several countries restrict communist insignia. Commons joins these with a pipe; this is the split, sorted list."
-                            },
-                            "credit": {
-                              "type": "string"
-                            }
-                          },
-                          "additionalProperties": false
-                        },
-                        "represents": {
+                        "host": {
                           "type": "string",
                           "enum": [
-                            "political",
-                            "ceremonial"
-                          ],
-                          "description": "Whether this office speaks politically or ceremonially for the state."
+                            "commons",
+                            "wikipedia"
+                          ]
                         },
-                        "provenance": {
-                          "type": "object",
-                          "required": [
-                            "kind",
-                            "derivation",
-                            "retrieved_at"
-                          ],
-                          "properties": {
-                            "kind": {
-                              "type": "string",
-                              "enum": [
-                                "wikidata",
-                                "wikipedia",
-                                "ipu",
-                                "manual"
-                              ],
-                              "description": "Which source the value came from."
-                            },
-                            "derivation": {
-                              "type": "string",
-                              "enum": [
-                                "structured",
-                                "parsed",
-                                "extracted",
-                                "derived",
-                                "manual"
-                              ],
-                              "description": "How much interpretation stands between the source and the field. `extracted` means a language model read it from prose or markup and the result was checked by arithmetic."
-                            },
-                            "qid": {
-                              "type": "string",
-                              "pattern": "^Q[0-9]+$"
-                            },
-                            "article": {
-                              "type": "string"
-                            },
-                            "revid": {
-                              "minimum": 1,
-                              "type": "integer",
-                              "description": "The exact Wikipedia revision read. The audit trail — a disagreement can be settled by fetching it."
-                            },
-                            "retrieved_at": {
-                              "type": "string",
-                              "format": "date"
-                            },
-                            "model": {
-                              "type": "string"
-                            }
+                        "license": {
+                          "type": "string",
+                          "description": "Folded to one name per licence: \"Public domain\", \"CC0\", \"CC BY-SA 4.0\", \"Fair use\". Versions are kept apart because their terms differ; jurisdiction ports and alternate spellings are not."
+                        },
+                        "non_free": {
+                          "type": "boolean",
+                          "description": "The host serves it under fair use, not a licence grant."
+                        },
+                        "restrictions": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "communist",
+                              "insignia",
+                              "trademarked"
+                            ]
                           },
-                          "additionalProperties": false
+                          "description": "Re-use limits beyond the licence. A file can be freely licensed and still constrained — a party logo is usually a trademark, and several countries restrict communist insignia. Commons joins these with a pipe; this is the split, sorted list."
+                        },
+                        "credit": {
+                          "type": "string"
                         }
                       },
                       "additionalProperties": false
                     },
-                    {
-                      "type": "null"
+                    "represents": {
+                      "type": "string",
+                      "enum": [
+                        "political",
+                        "ceremonial"
+                      ],
+                      "description": "Whether this office speaks politically or ceremonially for the state."
+                    },
+                    "provenance": {
+                      "type": "object",
+                      "required": [
+                        "kind",
+                        "derivation",
+                        "retrieved_at"
+                      ],
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "wikidata",
+                            "wikipedia",
+                            "ipu",
+                            "manual"
+                          ],
+                          "description": "Which source the value came from."
+                        },
+                        "derivation": {
+                          "type": "string",
+                          "enum": [
+                            "structured",
+                            "parsed",
+                            "extracted",
+                            "derived",
+                            "manual"
+                          ],
+                          "description": "How much interpretation stands between the source and the field. `extracted` means a language model read it from prose or markup and the result was checked by arithmetic."
+                        },
+                        "qid": {
+                          "type": "string",
+                          "pattern": "^Q[0-9]+$"
+                        },
+                        "article": {
+                          "type": "string"
+                        },
+                        "revid": {
+                          "minimum": 1,
+                          "type": "integer",
+                          "description": "The exact Wikipedia revision read. The audit trail — a disagreement can be settled by fetching it."
+                        },
+                        "retrieved_at": {
+                          "type": "string",
+                          "format": "date"
+                        },
+                        "model": {
+                          "type": "string"
+                        }
+                      },
+                      "additionalProperties": false
                     }
-                  ],
-                  "description": "Null when nobody holds the office (listed in vacant_offices) or, rarely, when nobody could be resolved (not listed there)."
+                  },
+                  "additionalProperties": false
                 },
                 "vacant_offices": {
                   "type": "array",
@@ -3098,7 +3086,9 @@
                       "properties": {
                         "person": {
                           "type": "object",
-                          "required": [],
+                          "required": [
+                            "qid"
+                          ],
                           "properties": {
                             "qid": {
                               "type": "string",
@@ -3110,7 +3100,6 @@
                               "description": "English label. May be absent."
                             }
                           },
-                          "description": "qid is absent when the name was read from an article that links no identifiable person. It is never the predecessor's.",
                           "additionalProperties": false
                         },
                         "name": {
@@ -3939,20 +3928,20 @@
                     },
                     "additionalProperties": false
                   },
-                  "description": "One entry for unicameral, two for bicameral. The shape never changes, so a consumer writes one code path. Pick by role, never by index. Empty only where `legislature.state` is `unresolved`."
+                  "description": "One entry for unicameral, two for bicameral. The shape never changes, so a consumer writes one code path. Pick by role, never by index.",
+                  "minItems": 1
                 },
                 "legislature": {
                   "type": "object",
                   "required": [
                     "state"
                   ],
-                  "description": "Present only when no legislature is sitting. `suspended`: dissolved with nothing elected since, and `chambers` holds what the country had. `unresolved`: the source names no legislature and `chambers` is EMPTY, which does not mean the country has none.",
+                  "description": "Present only when no legislature is sitting: it was dissolved and nothing has been elected since. `chambers` holds what the country had.",
                   "properties": {
                     "state": {
                       "type": "string",
                       "enum": [
-                        "suspended",
-                        "unresolved"
+                        "suspended"
                       ]
                     },
                     "ended": {

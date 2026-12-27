@@ -17,8 +17,8 @@ const deadline = Date.now() + minutes * 60_000
 const committed = (JSON.parse(readFileSync('data/polity.json', 'utf8')) as { generated_at: string })
   .generated_at
 
-/** The full file and the index are written by one build; both must be current. */
-const FILES = ['v1/polity.json', 'v1/index.json']
+/** One build writes all of these, so all of them must be current. */
+const FILES = ['v1/polity.json', 'v1/index.json', 'v2/polity.json', 'v2/index.json']
 
 const liveDate = async (file: string): Promise<string | undefined> => {
   const response = await fetch(`${SITE}/${file}?check=${Date.now()}`, {

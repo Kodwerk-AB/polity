@@ -88,7 +88,7 @@ jobs:
             echo 'no change'
             exit 0
           fi
-          COUNTRIES=$(node -e "console.log(Object.keys(require('./data/polity.json').countries).length)")
+          COUNTRIES=$(node -e "console.log(Object.keys(require('./data/polity.v2.json').countries).length)")
           ERRORS=$(node -e "console.log(require('./data/issues.json').filter(i=>i.severity==='error').length)")
           WARNINGS=$(node -e "console.log(require('./data/issues.json').filter(i=>i.severity==='warning').length)")
           git commit -m "Rebuild: ${COUNTRIES} countries, ${ERRORS} errors, ${WARNINGS} warnings"

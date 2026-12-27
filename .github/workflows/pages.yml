@@ -22,8 +22,8 @@ on:
     branches:
       - main
     paths:
-      - 'data/polity.json'
-      - 'schema/openapi.json'
+      - 'data/polity*.json'
+      - 'schema/openapi*.json'
       - 'scripts/emit-site.ts'
       - '.github/workflows/pages.yml'
   workflow_dispatch:

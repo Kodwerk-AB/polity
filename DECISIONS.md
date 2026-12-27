@@ -523,6 +523,12 @@ listed fills `head_of_state` and the others go in its `co_holders`. An array
 would have been truer and would have changed the type of a field every consumer
 reads, for four countries.
 
+**`/v1/` keeps its promise.** A vacant head of state, a leader with no Q-id and a
+country with no chamber are all things v1 said could not happen, so they are in
+`/v2/`. In v1 such a country goes in `omissions` with the reason. The
+alternatives were a null that breaks a consumer's code, or Haiti's dissolved
+council published as its head of state.
+
 **An office can be filled and emptied, not only corrected.** A prime minister
 only the article named was dropped (Uzbekistan, Chad), and one it called vacant
 was kept (Haiti, whose transitional council was dissolved on 7 February). An
