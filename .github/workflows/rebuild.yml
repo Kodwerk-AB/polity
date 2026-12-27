@@ -42,10 +42,12 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
-      # Keyed by run so it always restores from the most recent, and saves even
-      # when the build fails — a partial harvest is still worth keeping.
+      # Keyed by run so it always restores from the most recent. Restore and save
+      # are separate steps because the combined action skips its save when the job
+      # fails, and a rebuild the validator refused had already paid for its
+      # extractions.
       - name: Restore harvest cache
-        uses: actions/cache@v6
+        uses: actions/cache/restore@v6
         with:
           path: .cache
           key: polity-cache-${{ github.run_id }}
@@ -55,6 +57,13 @@ jobs:
         env:
           CLAUDE_KEY: ${{ secrets.CLAUDE_KEY }}
         run: bun run build
+
+      - name: Save harvest cache
+        if: '!cancelled()'
+        uses: actions/cache/save@v6
+        with:
+          path: .cache
+          key: polity-cache-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Regenerate schema
         run: bun run build:schema
