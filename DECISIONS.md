@@ -562,11 +562,11 @@ only been run with a rule-based reader in place of the model. With the model:
   <10 seats each". Those are seated, and the heading is not.
 - **Sides were invented where the source states none.** Asked for a standing,
   the model gives one. Serbia's two rival lists were both "government", which
-  also made its election read `uncontested`, and Spain's government of 147 came
-  from memory a month after an election. A bloc now has a side only if a line
-  that is not a row states one, and "Others" is not the opposition. One-party
-  and dominant-party states keep their ruling party. Spain, Serbia and others
-  therefore have no government block until their articles mark one.
+  also made its election read `uncontested`. A bloc now has a side only if a
+  line that is not a row states one, and "Others" is not the opposition.
+  One-party and dominant-party states keep their ruling party. Serbia has no
+  government block until its article marks one, and Spain will lose its own when
+  the cached article expires: the current one is a plain list.
 - **A cached answer belongs to the text the model read.** It was keyed on the raw
   field, so changing how rows are separated changed nothing.
 
