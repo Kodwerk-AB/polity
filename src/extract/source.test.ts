@@ -20,6 +20,7 @@ it('identifies the text the model reads, apart from the field it came from', asy
   const plain = await read('\n* [[Reds]] (30)\n* [[Blues]] (20)')
   const noted = await read('\n* [[Reds]] (30){{efn|\n* [[Red Youth]] (4)}}\n* [[Blues]] (20)')
   expect(noted.hash).not.toBe(plain.hash)
+  expect(plain.textHash).toMatch(/^sha256:/)
   expect(noted.textHash).toBe(plain.textHash)
   expect(plain.textHash).not.toBe(hashOf(plain.text))
 })

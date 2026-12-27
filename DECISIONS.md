@@ -542,6 +542,27 @@ A replaced leader used to keep the predecessor's Q-id and description, which had
 Fiji's president reading "6th President of Fiji (2021-2024)". The record is now
 built new instead of being edited, so nothing can be left behind.
 
+**The first real rebuild found what the tests had not.** All of the above had
+only been run with a rule-based reader in place of the model. With the model:
+
+- **Saudi Arabia's crown prince got the king's Q-id.** Its infobox links the king
+  as "Salman", which matched the end of "Mohammed bin Salman". A name after
+  "bin" or "ibn" is a parent's. The validator refused the whole build over it.
+- **Four premierships were invented:** a chief of cabinet in Argentina, a chief
+  minister in Sierra Leone, a deputy chairman in Turkmenistan and a foreign
+  secretary in San Marino. Correcting an office needs a name; creating one also
+  needs a title that names the office.
+- **The alliance-header rule deleted parties again.** It dropped any row that
+  another row named as its alliance, and two small parties sit in the bloc of
+  Mauritania's El Insaf, so 110 of 176 seats went. A header now also has to
+  repeat its members' seats, within a tenth. Where they disagree the row stays:
+  an overcount is reported and a missing party is not. A chamber well short of
+  its size is a warning now as well.
+- **A heading is not an alliance.** DR Congo lists 29 parties under "Parties with
+  <10 seats each". Those are seated, and the heading is not.
+- **A cached answer belongs to the text the model read.** It was keyed on the raw
+  field, so changing how rows are separated changed nothing.
+
 **A country survives its legislature.** Burkina Faso was omitted because its one
 P194 statement closed with the January 2022 coup. The last legislature to close
 now stands for what the country had, as it already did for Mali and Niger, and
