@@ -239,3 +239,31 @@ describe('attachDetail', () => {
     )
   })
 })
+
+describe('separateDetail: a heading that only counts what is small', () => {
+  const list = (title: string) =>
+    `* [[Big Party]] (34)\n{{Collapsible list|title = ${title}\n|* [[Small One]] (9)\n* [[Small Two]] (8)\n}}`
+
+  it.each([
+    ['a collapsed list', list('Parties with <10 seats each (17)')],
+    // DR Congo: 29 parties were published as one bloc of 138.
+    [
+      'a footnote',
+      ": {{nowrap|{{Color box|#0000FF}} [[Big Party]] (34)}}\n: {{nowrap|{{Color box|#00000000|︙|border=#00000000}} ''Parties with <10 seats each'' (17)}}{{efn|\n* [[Small One]] (9)\n* [[Small Two]] (8)}}\n",
+    ],
+  ])('seats the parties, not the heading, in %s', (_shape, field) => {
+    const { text, details } = separateDetail(field)
+    expect(seatRows(text).map(row => [row.name, row.seats])).toEqual([
+      ['Big Party', 34],
+      ['Small One', 9],
+      ['Small Two', 8],
+    ])
+    expect(details).toEqual([])
+  })
+
+  it('still seats a named alliance once', () => {
+    const { text, details } = separateDetail(list('[[Some Alliance]] (17)'))
+    expect(seatRows(text).map(row => row.name)).toEqual(['Big Party', 'Some Alliance'])
+    expect(details).toHaveLength(1)
+  })
+})

@@ -166,6 +166,9 @@ const argumentsOf = (template: string): string[] => {
   return [...parts, inner.slice(from)].slice(1)
 }
 
+/** A heading that says how small its parties are, which is no organisation. */
+const TALLY = /^(?:others?$|(?:other|minor|small(?:er)?) parties\b|parties with\b)|\bseats each\b/i
+
 /** `{{Collapsible list}}` whose title is itself a bloc with a count. */
 const openCollapsed = (source: string, details: Detail[]): string => {
   const opener = /\{\{\s*collapsible list\s*(?=\|)/gi
@@ -177,7 +180,15 @@ const openCollapsed = (source: string, details: Detail[]): string => {
     const title = parts.find(part => /^\s*title\s*=/i.test(part))?.replace(/^\s*title\s*=\s*/i, '')
     const parent = title ? readLine(title.trim()).row : undefined
     if (!title || !parent) continue
-    const members = parts.filter(part => !/^\s*[\w ]+=/.test(part)).flatMap(seatRows)
+    const inside = parts.filter(part => !/^\s*[\w ]+=/.test(part))
+    const members = inside.flatMap(seatRows)
+    // Only where the list is complete: otherwise the heading holds the rest.
+    if (TALLY.test(parent.name) && total(members) === parent.seats) {
+      text += `${source.slice(cursor, match.index)}${inside.join('\n').trim()}`
+      cursor = end
+      opener.lastIndex = end
+      continue
+    }
     text += `${source.slice(cursor, match.index)}* ${title.trim()}`
     if (members.length) details.push({ parent, members })
     cursor = end
@@ -227,18 +238,31 @@ const openNested = (source: string, details: Detail[], groups: Group[]): string 
   return out.join('\n')
 }
 
+const asBullet = ({ name, article, seats }: SeatRow): string =>
+  `* ${article ? `[[${article}|${name}]]` : name} (${seats})`
+
 export const separateDetail = (field: string): SeparatedRows => {
   const details: Detail[] = []
   const groups: Group[] = []
   const { text, notes } = splitNotes(field)
+  /** Headings whose footnote is the list itself. */
+  const opened: { line: string; members: SeatRow[] }[] = []
   for (const note of notes) {
     const parent = readLine(lineAt(text, note.at)).row
     if (!parent) continue
     const members = footnoteMembers(parent, note.body)
+    if (TALLY.test(parent.name) && total(members) === parent.seats) {
+      opened.push({ line: lineAt(text, note.at), members })
+      continue
+    }
     // More seats than the row it explains is not a breakdown of that row.
     if (members.length && total(members) <= parent.seats) details.push({ parent, members })
   }
-  return { text: openNested(openCollapsed(text, details), details, groups), details, groups }
+  const listed = text
+    .split('\n')
+    .map(line => opened.find(heading => heading.line === line)?.members.map(asBullet).join('\n') ?? line)
+    .join('\n')
+  return { text: openNested(openCollapsed(listed, details), details, groups), details, groups }
 }
 
 export interface DetailedBloc extends ExtractedBloc {
