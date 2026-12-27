@@ -52,9 +52,21 @@
   "chamber": "Senate of the Democratic Republic of the Congo"
  },
  {
+  "iso": "CF",
+  "severity": "warning",
+  "message": "lists 74 of 140 seats",
+  "chamber": "National Assembly"
+ },
+ {
   "iso": "CH",
   "severity": "warning",
   "message": "head of state Guy Parmelin comes from the article: the structured record names somebody else"
+ },
+ {
+  "iso": "CI",
+  "severity": "warning",
+  "message": "lists 97 of 99 seats",
+  "chamber": "Senate"
  },
  {
   "iso": "ET",
@@ -100,6 +112,12 @@
   "severity": "warning",
   "message": "no composition",
   "chamber": "National People's Assembly"
+ },
+ {
+  "iso": "IQ",
+  "severity": "warning",
+  "message": "lists 318 of 329 seats",
+  "chamber": "Council of Representatives of Iraq"
  },
  {
   "iso": "JM",
@@ -210,6 +228,12 @@
  {
   "iso": "PW",
   "severity": "warning",
+  "message": "lists 15 of 16 seats",
+  "chamber": "House of Delegates of Palau"
+ },
+ {
+  "iso": "PW",
+  "severity": "warning",
   "message": "no composition",
   "chamber": "Senate of Palau"
  },
@@ -263,6 +287,12 @@
   "severity": "warning",
   "message": "seats 57 members in a chamber of 55",
   "chamber": "Asamblea Nacional de Santo Tomé y Príncipe"
+ },
+ {
+  "iso": "SZ",
+  "severity": "warning",
+  "message": "lists 70 of 76 seats",
+  "chamber": "House of Assembly of Eswatini"
  },
  {
   "iso": "SZ",

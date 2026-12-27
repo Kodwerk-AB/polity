@@ -1,6 +1,6 @@
 {
  "schema_version": "2.0.0",
- "generated_at": "2026-12-27T01:11:57.805Z",
+ "generated_at": "2026-12-27T01:14:59.473Z",
  "countries": {
   "AD": {
    "iso": "AD",
@@ -2471,23 +2471,7 @@
      "retrieved_at": "2026-12-27"
     }
    },
-   "head_of_government": {
-    "person": {
-     "qid": "Q5274808",
-     "label": "Diego Santilli"
-    },
-    "name": "Diego Santilli",
-    "party": null,
-    "represents": "political",
-    "provenance": {
-     "kind": "wikipedia",
-     "derivation": "extracted",
-     "article": "Argentina",
-     "revid": 1392618040,
-     "retrieved_at": "2026-12-27",
-     "model": "claude-haiku-4-5"
-    }
-   },
+   "head_of_government": null,
    "parties": {
     "Q108454548": {
      "entity": {
@@ -3259,7 +3243,7 @@
     "seats_with_backing": 119,
     "minority": true,
     "authority": "established",
-    "confidence": "flagged",
+    "confidence": "partial",
     "provenance": {
      "kind": "wikipedia",
      "derivation": "derived",
@@ -42515,6 +42499,65 @@
       "populist"
      ]
     },
+    "Q1466053": {
+     "entity": {
+      "qid": "Q1466053",
+      "label": "United Torah Judaism"
+     },
+     "name": "United Torah Judaism",
+     "endonym": "יהדות התורה",
+     "abbreviation": "ج",
+     "kind": "party",
+     "ideologies": [
+      {
+       "qid": "Q65352237",
+       "label": "religious conservatism"
+      },
+      {
+       "qid": "Q7048820",
+       "label": "Non-Zionism"
+      }
+     ],
+     "groupings": [
+      {
+       "qid": "Q8035344",
+       "label": "World Agudath Israel"
+      }
+     ],
+     "members": [
+      {
+       "qid": "Q398134",
+       "label": "Union of Israel"
+      },
+      {
+       "qid": "Q922070",
+       "label": "Degel HaTorah"
+      }
+     ],
+     "colors": [],
+     "founded_year": 1992,
+     "provenance": {
+      "kind": "wikidata",
+      "derivation": "structured",
+      "qid": "Q1466053",
+      "retrieved_at": "2026-12-27"
+     },
+     "logo": {
+      "file": "United Torah Judaism Logo 2019.svg",
+      "url": "https://commons.wikimedia.org/wiki/Special:FilePath/United%20Torah%20Judaism%20Logo%202019.svg",
+      "host": "commons",
+      "license": "Public domain",
+      "non_free": false,
+      "restrictions": [
+       "trademarked"
+      ],
+      "credit": "United Torah Judaism"
+     },
+     "ideology_families": [
+      "liberal",
+      "religious"
+     ]
+    },
     "Q249078": {
      "entity": {
       "qid": "Q249078",
@@ -43008,6 +43051,25 @@
        "standing": "government"
       },
       {
+       "party": "Q1466053",
+       "name": "United Torah Judaism",
+       "seats": 5,
+       "share": 0.0417,
+       "standing": "government",
+       "members": [
+        {
+         "name": "Degel HaTorah",
+         "seats": 4,
+         "qid": "Q922070"
+        },
+        {
+         "name": "Agudat Yisrael",
+         "seats": 1,
+         "qid": "Q398134"
+        }
+       ]
+      },
+      {
        "party": "Q249078",
        "name": "Ra'am",
        "seats": 8,
@@ -43099,7 +43161,7 @@
      },
      "as_of": "2026-10-27",
      "retrieved_at": "2026-12-27",
-     "confidence": "flagged",
+     "confidence": "high",
      "provenance": {
       "kind": "wikipedia",
       "derivation": "extracted",
@@ -43116,16 +43178,17 @@
      "Q136306684",
      "Q139567027",
      "Q126948059",
-     "Q514442"
+     "Q514442",
+     "Q1466053"
     ],
     "backing": [
      "Q249078"
     ],
-    "seats": 47,
-    "seats_with_backing": 55,
+    "seats": 52,
+    "seats_with_backing": 60,
     "minority": true,
     "authority": "established",
-    "confidence": "flagged",
+    "confidence": "high",
     "provenance": {
      "kind": "wikipedia",
      "derivation": "derived",
@@ -64356,6 +64419,23 @@
     }
    },
    "parties": {
+    "Q120486253": {
+     "entity": {
+      "qid": "Q120486253",
+      "label": "El Insaf group"
+     },
+     "name": "El Insaf group",
+     "kind": "parliamentary_group",
+     "ideologies": [],
+     "groupings": [],
+     "colors": [],
+     "provenance": {
+      "kind": "wikidata",
+      "derivation": "structured",
+      "qid": "Q120486253",
+      "retrieved_at": "2026-12-27"
+     }
+    },
     "Q120486451": {
      "entity": {
       "qid": "Q120486451",
@@ -64458,6 +64538,20 @@
      "contestation": "competitive",
      "composition": [
       {
+       "party": "Q120486253",
+       "name": "El Insaf",
+       "seats": 107,
+       "share": 0.608,
+       "standing": "government",
+       "members": [
+        {
+         "name": "El Insaf",
+         "seats": 107,
+         "qid": "Q112939010"
+        }
+       ]
+      },
+      {
        "party": "Q120486451",
        "name": "UDP",
        "seats": 10,
@@ -64544,6 +64638,19 @@
        ]
       },
       {
+       "party": "Q120486253",
+       "name": "El Insaf",
+       "seats": 3,
+       "share": 0.017,
+       "standing": "backing",
+       "members": [
+        {
+         "name": "HIWAR",
+         "seats": 3
+        }
+       ]
+      },
+      {
        "party": "Q120490315",
        "name": "Tewassoul",
        "seats": 11,
@@ -64610,7 +64717,7 @@
      },
      "as_of": "2023-05-13",
      "retrieved_at": "2026-12-27",
-     "confidence": "flagged",
+     "confidence": "high",
      "provenance": {
       "kind": "wikipedia",
       "derivation": "extracted",
@@ -64624,19 +64731,21 @@
    ],
    "government": {
     "governing": [
+     "Q120486253",
      "Q120486451",
      "Q120490340",
-     "Q120490340"
+     "Q120490340",
+     "Q120486253"
     ],
     "backing": [
      "Q120489977",
      "Q120489977"
     ],
-    "seats": 21,
-    "seats_with_backing": 38,
-    "minority": true,
+    "seats": 131,
+    "seats_with_backing": 148,
+    "minority": false,
     "authority": "established",
-    "confidence": "flagged",
+    "confidence": "high",
     "provenance": {
      "kind": "wikipedia",
      "derivation": "derived",
@@ -67116,6 +67225,52 @@
       "credit": "Anonymous This W3C-unspecified vector image was created with Inkscape by 白布飘扬 (talk) ."
      }
     },
+    "Q99688630": {
+     "entity": {
+      "qid": "Q99688630",
+      "label": "Sabah People's Alliance"
+     },
+     "name": "Sabah People's Alliance",
+     "kind": "party",
+     "ideologies": [],
+     "groupings": [],
+     "members": [
+      {
+       "qid": "Q26871088",
+       "label": "Malaysian United Indigenous Party"
+      },
+      {
+       "qid": "Q30591536",
+       "label": "Homeland Solidarity Party"
+      },
+      {
+       "qid": "Q1349609",
+       "label": "Sabah Progressive Party"
+      },
+      {
+       "qid": "Q1635641",
+       "label": "Parti Bersatu Sabah"
+      }
+     ],
+     "colors": [
+      "#4682b4"
+     ],
+     "founded_year": 2022,
+     "provenance": {
+      "kind": "wikidata",
+      "derivation": "structured",
+      "qid": "Q99688630",
+      "retrieved_at": "2026-12-27"
+     },
+     "logo": {
+      "file": "Gabungan Rakyat Sabah GRS.jpg",
+      "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Gabungan%20Rakyat%20Sabah%20GRS.jpg",
+      "host": "commons",
+      "license": "Public domain",
+      "non_free": false,
+      "credit": "Made by the leadership of the Gabungan Rakyat Sabah Party"
+     }
+    },
     "Q175657": {
      "entity": {
       "qid": "Q175657",
@@ -67761,6 +67916,13 @@
        "alliance": "Gabungan Parti Sarawak"
       },
       {
+       "party": "Q99688630",
+       "name": "Gabungan Rakyat Sabah",
+       "seats": 4,
+       "share": 0.018,
+       "standing": "government"
+      },
+      {
        "party": "Q175657",
        "name": "United Progressive Kinabalu Organisation",
        "seats": 2,
@@ -68071,6 +68233,7 @@
      "Q4921498",
      "Q7423428",
      "Q1100205",
+     "Q99688630",
      "Q175657",
      "Q1635641",
      "Q27547071",
@@ -68082,9 +68245,9 @@
      "Q26871088",
      "Q99442238"
     ],
-    "seats": 109,
-    "seats_with_backing": 122,
-    "minority": true,
+    "seats": 113,
+    "seats_with_backing": 126,
+    "minority": false,
     "authority": "established",
     "confidence": "high",
     "provenance": {
@@ -73586,13 +73749,7 @@
      "derivation": "structured",
      "qid": "Q842",
      "retrieved_at": "2026-12-27"
-    },
-    "co_holders": [
-     {
-      "name": "Shihab bin Tariq",
-      "qid": "Q81686943"
-     }
-    ]
+    }
    },
    "head_of_government": null,
    "parties": {},
@@ -87049,23 +87206,7 @@
      "retrieved_at": "2026-12-27"
     }
    },
-   "head_of_government": {
-    "person": {
-     "qid": "Q23728768",
-     "label": "David Moinina Sengeh"
-    },
-    "name": "David Moinina Sengeh",
-    "party": null,
-    "represents": "political",
-    "provenance": {
-     "kind": "wikipedia",
-     "derivation": "extracted",
-     "article": "Sierra Leone",
-     "revid": 1391288902,
-     "retrieved_at": "2026-12-27",
-     "model": "claude-haiku-4-5"
-    }
-   },
+   "head_of_government": null,
    "parties": {
     "Q2033938": {
      "entity": {
@@ -87234,7 +87375,7 @@
    },
    "name": "San Marino",
    "form": "parliamentary_republic",
-   "executive_power": "head_of_government",
+   "executive_power": "head_of_state",
    "form_raw": [
     "parliamentary republic",
     "diarchy",
@@ -87252,7 +87393,7 @@
     },
     "office_local": "Capitani reggenti di San Marino",
     "party": null,
-    "represents": "ceremonial",
+    "represents": "political",
     "superseded": true,
     "provenance": {
      "kind": "wikipedia",
@@ -87269,23 +87410,7 @@
      }
     ]
    },
-   "head_of_government": {
-    "person": {
-     "qid": "Q15998324",
-     "label": "Luca Beccari"
-    },
-    "name": "Luca Beccari",
-    "party": null,
-    "represents": "political",
-    "provenance": {
-     "kind": "wikipedia",
-     "derivation": "extracted",
-     "article": "San Marino",
-     "revid": 1390994130,
-     "retrieved_at": "2026-12-27",
-     "model": "claude-haiku-4-5"
-    }
-   },
+   "head_of_government": null,
    "parties": {
     "Q44282": {
      "entity": {
@@ -92642,23 +92767,7 @@
      "retrieved_at": "2026-12-27"
     }
    },
-   "head_of_government": {
-    "person": {
-     "qid": "Q58141",
-     "label": "Raşit Meredow"
-    },
-    "name": "Raşit Meredow",
-    "party": null,
-    "represents": "political",
-    "provenance": {
-     "kind": "wikipedia",
-     "derivation": "extracted",
-     "article": "Turkmenistan",
-     "revid": 1392025502,
-     "retrieved_at": "2026-12-27",
-     "model": "claude-haiku-4-5"
-    }
-   },
+   "head_of_government": null,
    "parties": {
     "Q1152752": {
      "entity": {
@@ -92910,7 +93019,7 @@
     "seats_with_backing": 125,
     "minority": false,
     "authority": "established",
-    "confidence": "flagged",
+    "confidence": "high",
     "provenance": {
      "kind": "wikipedia",
      "derivation": "derived",
