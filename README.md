@@ -295,7 +295,7 @@ forced each one, and the open defects named rather than left to be discovered.
 
 Three fields carry that judgement in the data itself, and one file beside it:
 
-- **`confidence`** — `high` / `partial` / `flagged` per chamber. 154 of 276 are
+- **`confidence`** — `high` / `partial` / `flagged` per chamber. 164 of 277 are
   `high`. A `flagged` chamber still ships, and `data/issues.json` says why.
 - **`provenance`** — whether a value was read from a structured property,
   parsed, extracted by a model, or entered by hand, plus the exact `revid`.
