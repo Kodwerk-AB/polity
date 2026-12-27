@@ -15,6 +15,7 @@ import { familiesOf } from './resolve/ideology'
 import { sameHuman } from './resolve/names'
 import { reconcileLeaders } from './resolve/reconcile'
 import { electionSince } from './extract/elections'
+import { attachDetail, type DetailedBloc, type SeatRow } from './extract/rows'
 import { chamberSource } from './extract/source'
 import { governmentTypeLine, leaderLines } from './extract/leaders'
 import {
@@ -451,7 +452,7 @@ const LOOKS_RESIDUAL =
  * this parliament" is the question the data answers; the alliance survives on
  * each member's own `alliance` field.
  */
-export const withoutAllianceHeaders = (blocs: ExtractedBloc[]): ExtractedBloc[] => {
+export const withoutAllianceHeaders = <Bloc extends ExtractedBloc>(blocs: Bloc[]): Bloc[] => {
   const parents = new Set(
     blocs.map(bloc => bloc.alliance?.trim()).filter((name): name is string => !!name)
   )
@@ -478,6 +479,13 @@ const asStanding = (value: string): Seating['standing'] =>
 
 const isResidual = (bloc: { name: string; kind?: string }): boolean =>
   bloc.kind ? bloc.kind === 'residual' || bloc.kind === 'independents' : LOOKS_RESIDUAL.test(bloc.name.trim())
+
+/** The article of a party named inside a bloc. "Independent politician" is an
+ *  article too, and it is about the idea rather than about any organisation. */
+const partyArticle = ({ name, article }: SeatRow): string | undefined =>
+  article && !isResidual({ name }) && !/^independent\b.*\bpolitician|^independent \(/i.test(article)
+    ? article
+    : undefined
 
 const kindOf = (
   name: string,
@@ -737,7 +745,7 @@ const buildCountry = async (
   const chambers: Chamber[] = []
 
   for (const ref of chamberRefs) {
-    let blocs: ExtractedBloc[] = []
+    let blocs: DetailedBloc[] = []
     let sourceHash = ''
     let article: string | undefined
     let revid: number | undefined
@@ -764,7 +772,7 @@ const buildCountry = async (
           ...(ref.seats_total ? { seats: ref.seats_total } : {}),
         })
         if (extraction?.legible) {
-          blocs = extraction.blocs
+          blocs = attachDetail(extraction.blocs, source)
           description = extraction.description
         }
         // Dates are worth keeping even from an illegible composition: a
@@ -795,6 +803,9 @@ const buildCountry = async (
     const byName = blocs.filter(bloc => !isResidual(bloc)).map(bloc => bloc.name)
     const byTitle = await resolveArticles([...linked, ...byName])
     const partyQids = [...new Set([...byTitle.values()])]
+    const memberTitles = await resolveArticles(
+      blocs.flatMap(bloc => bloc.members ?? []).flatMap(member => partyArticle(member) ?? [])
+    )
     const partyEntities = partyQids.length
       ? await getEntities(partyQids, 'claims|labels')
       : {}
@@ -911,6 +922,14 @@ const buildCountry = async (
         share: shareBase > 0 ? Number((bloc.seats / shareBase).toFixed(4)) : 0,
         standing: asStanding(bloc.standing),
         ...(bloc.alliance ? { alliance: bloc.alliance } : {}),
+        ...(bloc.members
+          ? {
+              members: bloc.members.map(member => {
+                const qid = memberTitles.get(partyArticle(member) ?? '')
+                return { name: member.name, seats: member.seats, ...(qid ? { qid } : {}) }
+              }),
+            }
+          : {}),
       })
     }
 

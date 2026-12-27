@@ -6,6 +6,7 @@ import {
   switchBranch,
   transcludedTemplate,
 } from './composition'
+import { separateDetail, type Detail, type Group } from './rows'
 
 /**
  * The markup a chamber's composition actually lives in, following one level of
@@ -23,6 +24,10 @@ export interface ChamberSource {
   text: string
   hash: string
   precise: boolean
+  /** Parties set aside from `text` because the row above them has their seats. */
+  details: Detail[]
+  /** Named groups in `text` whose member parties are what is seated. */
+  groups: Group[]
   article: string
   revid: number
   /**
@@ -193,6 +198,27 @@ export const chamberSource = async (
   const voting = votingSystem(page.wikitext)
   const seatsField = { ...(stated ? { seats: stated } : {}), ...(voting ? { voting } : {}) }
 
+  /**
+   * The hash is of the source as it stands, notes and all, so an edit to a
+   * party inside a footnote still counts as a change of composition.
+   */
+  const reading = (source: string, limit?: number): ChamberSource => {
+    const elections = electionLines(page.wikitext)
+    const { text, details, groups } = separateDetail(source)
+    const rows = limit ? text.slice(0, elections ? limit : limit + 1000) : text
+    return {
+      text: elections ? `${rows}\n\n${elections}` : rows,
+      hash: hashOf(source),
+      precise: true,
+      details,
+      groups,
+      article: page.title,
+      revid: page.revid,
+      ...(elections ? { elections } : {}),
+      ...seatsField,
+    }
+  }
+
   const field = compositionField(page.wikitext)
   if (field) {
     const pointer = transcludedTemplate(field)
@@ -202,20 +228,9 @@ export const chamberSource = async (
         ? (pointer.parameter ? switchBranch(template.wikitext, pointer.parameter) : undefined) ??
           template.wikitext
         : undefined
-      if (body && body.length > 40) {
-        const elections = electionLines(page.wikitext)
-        return {
-          text: elections ? `${body.slice(0, 11000)}\n\n${elections}` : body.slice(0, 12000),
-          // Hash the TEMPLATE body, since that is what changes when the
-          // composition does — the field itself is a constant pointer.
-          hash: hashOf(body),
-          precise: true,
-          article: page.title,
-          revid: page.revid,
-          ...(elections ? { elections } : {}),
-          ...seatsField,
-        }
-      }
+      // The TEMPLATE body is what changes when the composition does: the field
+      // itself is a constant pointer.
+      if (body && body.length > 40) return reading(body, 11000)
     }
     // A field whose seat counts are all template lookups carries no number a
     // reader can see — Mexico writes `{{MexDep|MRN}}`, Indonesia
@@ -232,30 +247,10 @@ export const chamberSource = async (
     // in the templates.
     if (mostlyTemplated(field)) {
       const rendered = await getRenderedInfobox(articleTitle)
-      if (rendered && SEAT_COUNT.test(rendered)) {
-        const elections = electionLines(page.wikitext)
-        return {
-          text: elections ? `${rendered.slice(0, 11000)}\n\n${elections}` : rendered.slice(0, 12000),
-          hash: hashOf(rendered),
-          precise: true,
-          article: page.title,
-          revid: page.revid,
-          ...(elections ? { elections } : {}),
-          ...seatsField,
-        }
-      }
+      if (rendered && SEAT_COUNT.test(rendered)) return reading(rendered, 11000)
     }
 
-    const elections = electionLines(page.wikitext)
-    return {
-      text: elections ? `${field}\n\n${elections}` : field,
-      hash: hashOf(field),
-      precise: true,
-      article: page.title,
-      revid: page.revid,
-      ...(elections ? { elections } : {}),
-      ...seatsField,
-    }
+    return reading(field)
   }
 
   const box = legislatureInfobox(page.wikitext)
@@ -264,6 +259,8 @@ export const chamberSource = async (
       text: box,
       hash: hashOf(box),
       precise: false,
+      details: [],
+      groups: [],
       article: page.title,
       revid: page.revid,
       ...seatsField,

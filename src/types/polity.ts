@@ -318,6 +318,15 @@ export interface Party {
 // Chambers
 // ---------------------------------------------------------------------------
 
+/** One party's part of a bloc that is seated as a single row. */
+export interface SeatShare {
+  /** As the source names it, which is often an abbreviation. */
+  name: string
+  seats: number
+  /** Absent for independents, and where the party did not resolve. */
+  qid?: QID
+}
+
 /**
  * One bloc's seats in one chamber.
  *
@@ -341,6 +350,14 @@ export interface Seating {
    * would not put it.
    */
   alliance?: string
+  /**
+   * The parties this row's own seats belong to, where the source breaks it down.
+   *
+   * DETAIL, never additional seats: these are the same people as `seats`, so
+   * adding them to anything counts them twice. They may also cover only part of
+   * the row, since a source can mention two members of seventeen.
+   */
+  members?: SeatShare[]
   /** Share of the national vote, when the source publishes one. */
   vote_share?: number
 }

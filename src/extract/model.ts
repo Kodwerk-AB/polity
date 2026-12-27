@@ -18,7 +18,10 @@ import { IDEOLOGY_FAMILIES, type IdeologyFamily, type Standing } from '../types/
 const MODEL = 'claude-haiku-4-5-20251001'
 /** Bumped whenever SYSTEM changes, so a prompt fix invalidates old answers
  *  rather than serving a cached reading of a rule that no longer applies. */
-const PROMPT_VERSION = 'v19'
+const PROMPT_VERSION = 'v20'
+/** Its own version for the same reason as the leader prompt's: what family an
+ *  ideology belongs to does not change when the composition rules do. */
+const FAMILY_PROMPT_VERSION = 'v19'
 /**
  * The LEADER prompt's own version.
  *
@@ -108,14 +111,17 @@ Rules:
   and compare with the declared size you were given.
   * Sum much LARGER: you have counted a nesting twice. Brazil lists a coalition
     ("Brazil of Hope", 81) and then the parties inside it (PT 64, PCdoB 11,
-    PV 6). Report the coalition OR its members, never both. An {{efn|...}}
-    footnote often restates a party that is already listed — those restatements
-    are notes, not extra blocs, and must not be counted.
+    PV 6). Report the coalition OR its members, never both.
   * Sum much SMALLER: you have missed rows. Read to the very end of the markup;
     the opposition is usually listed after the government and is easy to stop
     short of.
+  The size is there to make you re-read, never to be met: if the rows really do
+  sum to something else, report the rows. Never drop, merge or change one.
   Getting within a few seats of the declared size is the strongest signal that
   you read the structure correctly.
+- A bullet with a name and NO count, with deeper bullets beneath it, is the
+  group those rows belong to. Report the rows, each with that group's name as
+  its alliance, and not the group. Footnotes have already been removed.
 - A cabinet name in a header ("Government (Støre Cabinet)") is not a party.
 - name: the party's display name, without the seat count.
 - kind: what the row is.
@@ -572,7 +578,7 @@ export const classifyIdeologies = async (
   const known: Record<string, IdeologyFamily> = {}
   const pending: { qid: string; label: string }[] = []
   for (const ideology of ideologies) {
-    const cached = cacheRead<IdeologyFamily>(`family:${PROMPT_VERSION}:${ideology.qid}`)
+    const cached = cacheRead<IdeologyFamily>(`family:${FAMILY_PROMPT_VERSION}:${ideology.qid}`)
     if (cached) known[ideology.qid] = cached
     else pending.push(ideology)
   }
@@ -618,7 +624,7 @@ export const classifyIdeologies = async (
           if (!(IDEOLOGY_FAMILIES as readonly string[]).includes(row.family)) continue
           const family = row.family as IdeologyFamily
           known[row.qid] = family
-          cacheWrite(`family:${PROMPT_VERSION}:${row.qid}`, family)
+          cacheWrite(`family:${FAMILY_PROMPT_VERSION}:${row.qid}`, family)
         }
         break
       }

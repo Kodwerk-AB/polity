@@ -209,6 +209,20 @@ const seating = {
       'Confidence-and-supply is why this is not a boolean: a party holding no ministries that supplies the majority is neither government nor opposition.'
     ),
     alliance: { type: 'string' },
+    members: {
+      type: 'array',
+      description:
+        'The parties this row`s own seats belong to, where the source breaks it down. Detail, never additional seats: summing these on top of `seats` counts the same people twice. May cover only part of the row.',
+      items: {
+        type: 'object',
+        required: ['name', 'seats'],
+        properties: {
+          name: { type: 'string' },
+          seats: { type: 'integer', minimum: 0 },
+          qid: { type: 'string', pattern: '^Q[0-9]+$' },
+        },
+      },
+    },
     vote_share: { type: 'number', minimum: 0, maximum: 1 },
   },
 } as const

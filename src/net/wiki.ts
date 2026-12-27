@@ -350,6 +350,22 @@ export const expandTemplates = async (templates: string[]): Promise<string[] | u
 }
 
 /**
+ * HTML lists back to bullets, one mark per level.
+ *
+ * Which rows sit under which is said only by how the lists nest, and stripping
+ * the tags threw that away: Ireland's technical groups and the parties inside
+ * them became one flat run of rows, and the Dáil seated 188 of its 174.
+ */
+export const bulleted = (html: string): string => {
+  let depth = 0
+  return html.replace(/<(\/?)(ul|ol|dl|li|dd)\b[^>]*>/gi, (_tag, close: string, name: string) => {
+    if (/^(?:li|dd)$/i.test(name)) return close ? '' : `\n${'*'.repeat(Math.max(1, depth))} `
+    depth = Math.max(0, depth + (close ? -1 : 1))
+    return close && depth === 0 ? '\n' : ''
+  })
+}
+
+/**
  * An article's infobox as RENDERED text, with templates expanded.
  *
  * Some chambers write their seat counts as template lookups rather than
@@ -376,8 +392,7 @@ export const getRenderedInfobox = async (title: string): Promise<string | undefi
   // mid-opposition and read as illegible.
   const start = html.search(/Political groups/i)
   if (start < 0) return undefined
-  return html
-    .slice(Math.max(0, start - 600), start + 11000)
+  return bulleted(html.slice(Math.max(0, start - 600), start + 11000))
     // Keep link targets: they are the Q-id resolution key, and stripping tags
     // outright would throw away every party's article title.
     .replace(/<a\b[^>]*href="\/wiki\/([^"#?]+)"[^>]*>([\s\S]*?)<\/a>/gi, (_m, href, text) => {
@@ -386,10 +401,12 @@ export const getRenderedInfobox = async (title: string): Promise<string | undefi
       return label ? `[[${target}|${label}]]` : `[[${target}]]`
     })
     .replace(/<style[\s\S]*?<\/style>/gi, '')
-    .replace(/<\/(?:li|tr|div|p)>/gi, '\n')
+    .replace(/<\/(?:tr|div|p)>/gi, '\n')
     .replace(/<[^>]+>/g, ' ')
     .replace(/&#160;|&nbsp;/g, ' ')
     .replace(/&amp;/g, '&')
+    // The `[a]` left where a footnote or a citation was.
+    .replace(/&#91;\s*[\w ]{1,8}\s*&#93;/g, '')
     .replace(/[ \t]+/g, ' ')
     .replace(/\n{3,}/g, '\n\n')
     .trim()
