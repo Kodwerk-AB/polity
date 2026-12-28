@@ -69,6 +69,12 @@
   "chamber": "Senate"
  },
  {
+  "iso": "ER",
+  "severity": "warning",
+  "message": "lists 104 of 150 seats",
+  "chamber": "National Assembly"
+ },
+ {
   "iso": "ET",
   "severity": "warning",
   "message": "no composition",
@@ -112,6 +118,12 @@
   "severity": "warning",
   "message": "no composition",
   "chamber": "National People's Assembly"
+ },
+ {
+  "iso": "HT",
+  "severity": "warning",
+  "message": "no composition",
+  "chamber": "Chamber of Deputies"
  },
  {
   "iso": "IQ",
